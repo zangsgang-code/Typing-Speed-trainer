@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Class {{ g.user.class_code }}</p>
+    <h1>Leaderboard</h1>
+    <p class="lede">
+      Students are ranked by their best timed-test speed. Only tests with at least
+      {{ MIN_ACCURACY|int }}% accuracy count, so accuracy matters as much as speed.
+    </p>
+  </div>
+</section>
+
+<form class="card filters" method="get">
+  <div class="field">
+    <label for="level">Level</label>
+    <select id="level" name="level">
+      <option value="">All levels</option>
+      {% for level in LEVELS %}
+        <option value="{{ level }}" {{ 'selected' if level == selected_level }}>{{ level|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="period">Period</label>
+    <select id="period" name="period">
+      {% for value, label in periods %}
+        <option value="{{ value }}" {{ 'selected' if value == selected_period }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">Apply filters</button>
+</form>
+
+<section class="card">
+  {% if rows %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student</th>
+            <th class="num">Best WPM</th>
+            <th class="num">Avg accuracy</th>
+            <th class="num">Qualifying tests</th>
+            <th class="num">Last test (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="{{ 'is-me' if row.id == g.user.id }}">
+              <td><span class="rank rank-{{ loop.index }}">{{ loop.index }}</span></td>
+              <td>
+                {% if g.user.role == 'instructor' %}
+                  <a href="{{ url_for('instructor.student_detail', user_id=row.id) }}"><strong>{{ row.full_name }}</strong></a>
+                {% else %}
+                  <strong>{{ row.full_name }}</strong>
+                {% endif %}
+                {% if row.id == g.user.id %}<span class="you-tag">You</span>{% endif %}
+                <div class="muted small">@{{ row.username }}</div>
+              </td>
+              <td class="num strong">{{ row.best_wpm }}</td>
+              <td class="num">{{ row.avg_accuracy }}%</td>
+              <td class="num">{{ row.tests }}</td>
+              <td class="num">{{ row.last_test[:10] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No qualifying tests for this filter yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

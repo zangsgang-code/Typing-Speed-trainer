@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat_card, error_list %}
+{% block title %}My class{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Instructor</p>
+    <h1>Class {{ g.user.class_code }}</h1>
+    <p class="lede">Follow every student's speed, accuracy and problem keys. Click a student to see their full history.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('stats.leaderboard') }}">Leaderboard</a>
+    <a class="btn btn-primary" href="{{ url_for('instructor.new_text') }}">Add practice text</a>
+  </div>
+</section>
+
+<section class="callout">
+  <div>
+    <strong>Invite your students</strong>
+    <p class="muted">Students enter this class code when they create their account.</p>
+  </div>
+  <span class="class-code">{{ g.user.class_code }}</span>
+</section>
+
+<section class="stat-grid">
+  {{ stat_card("Students", summary.students, "", summary.active ~ " have practiced") }}
+  {{ stat_card("Tests taken", summary.tests) }}
+  {{ stat_card("Average best speed", summary.avg_best, "WPM") }}
+  {{ stat_card("Average accuracy", summary.avg_accuracy, "%") }}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Students</h2></div>
+  {% if students %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th class="num">Sessions</th>
+            <th class="num">Tests</th>
+            <th class="num">Best WPM</th>
+            <th class="num">Avg WPM</th>
+            <th class="num">Avg accuracy</th>
+            <th class="num">Last active (UTC)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr>
+              <td><strong>{{ s.full_name }}</strong><div class="muted small">@{{ s.username }}</div></td>
+              <td class="num">{{ s.sessions }}</td>
+              <td class="num">{{ s.tests or 0 }}</td>
+              <td class="num strong">{{ s.best_wpm if s.best_wpm is not none else '–' }}</td>
+              <td class="num">{{ s.avg_wpm if s.avg_wpm is not none else '–' }}</td>
+              <td class="num">{{ (s.avg_accuracy ~ '%') if s.avg_accuracy is not none else '–' }}</td>
+              <td class="num">{{ s.last_active[:10] if s.last_active else 'Never' }}</td>
+              <td class="num"><a href="{{ url_for('instructor.student_detail', user_id=s.id) }}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No students have joined yet. Share the class code above to get started.</p>
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Class error analysis</h2></div>
+    <img class="chart" src="{{ url_for('stats.class_errors_png') }}" alt="Bar chart of the characters the class mistypes most often">
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Keys to focus on in class</h2></div>
+    <p class="card-sub">Use these when choosing drills for the next lesson.</p>
+    {{ error_list(top_errors, "No errors recorded for this class yet.") }}
+  </div>
+</section>
+{% endblock %}

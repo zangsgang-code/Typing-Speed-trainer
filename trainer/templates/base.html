@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Home{% endblock %} · {{ APP_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% macro nav_link(endpoint, label, also=()) %}
+    {% set active = request.endpoint == endpoint or request.endpoint in also %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active }}">{{ label }}</a>
+  {% endmacro %}
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-key">T</span><span class="brand-key">T</span>
+        <span class="brand-name">{{ APP_NAME }}</span>
+      </a>
+
+      {% if g.user %}
+        <nav class="nav">
+          {% if g.user.role == 'instructor' %}
+            {{ nav_link('instructor.overview', 'My Class', ('instructor.student_detail',)) }}
+            {{ nav_link('instructor.texts', 'Practice Texts', ('instructor.new_text', 'instructor.edit_text')) }}
+          {% else %}
+            {{ nav_link('main.dashboard', 'Dashboard') }}
+          {% endif %}
+          {{ nav_link('main.practice', 'Practice', ('main.practice_text',)) }}
+          {{ nav_link('main.test_setup', 'Timed Test', ('main.test_start',)) }}
+          {% if g.user.role == 'student' %}
+            {{ nav_link('stats.history', 'History', ('main.result',)) }}
+          {% endif %}
+          {{ nav_link('stats.leaderboard', 'Leaderboard') }}
+        </nav>
+        <div class="user-menu">
+          <span class="user-chip">
+            <strong>{{ g.user.full_name }}</strong>
+            <small>{{ g.user.role|title }} · {{ g.user.class_code }}</small>
+          </span>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
+        </div>
+      {% else %}
+        <div class="user-menu">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Log in</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>{{ APP_NAME }} · Typing Speed and Accuracy Trainer</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

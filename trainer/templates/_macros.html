@@ -1,0 +1,71 @@
+{% macro stat_card(label, value, unit="", hint="") %}
+<div class="stat-card">
+  <span class="stat-label">{{ label }}</span>
+  <span class="stat-value">{{ value }}{% if unit %}<small>{{ unit }}</small>{% endif %}</span>
+  {% if hint %}<span class="stat-hint">{{ hint }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro level_badge(level) %}<span class="level level-{{ level }}">{{ level }}</span>{% endmacro %}
+
+{% macro mode_label(result) %}
+{%- if result.mode == 'test' -%}
+Test · {{ result.duration_seconds }}s
+{%- else -%}
+Practice
+{%- endif -%}
+{% endmacro %}
+
+{% macro results_table(results, empty="No sessions yet. Try a practice text to get started.") %}
+{% if results %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date (UTC)</th>
+        <th>Mode</th>
+        <th>Level</th>
+        <th class="num">WPM</th>
+        <th class="num">Accuracy</th>
+        <th class="num">Errors</th>
+        <th class="num">Time</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.created_at[:16] }}</td>
+        <td>{{ mode_label(r) }}</td>
+        <td>{{ level_badge(r.level) }}</td>
+        <td class="num strong">{{ r.wpm }}</td>
+        <td class="num">{{ r.accuracy }}%</td>
+        <td class="num">{{ r.error_count }}</td>
+        <td class="num">{{ r.elapsed_seconds|round|int }}s</td>
+        <td class="num"><a href="{{ url_for('main.result', result_id=r.id) }}">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">{{ empty }}</p>
+{% endif %}
+{% endmacro %}
+
+{% macro error_list(errors, empty="No mistakes recorded yet. Keep it up!") %}
+{% if errors %}
+<ul class="error-list">
+  {% for e in errors %}
+  <li>
+    <kbd class="error-key">{{ e.char|key }}</kbd>
+    <div class="error-bar"><span style="width: {{ (e.total / errors[0].total * 100)|round(1) }}%"></span></div>
+    <span class="error-count">{{ e.total }}×</span>
+    <span class="error-sub">{{ e.share }}% of all errors · often typed as <kbd class="kbd-sm">{{ e.typed_as }}</kbd></span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">{{ empty }}</p>
+{% endif %}
+{% endmacro %}

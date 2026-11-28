@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat_card, results_table, error_list %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1>Hi, {{ g.user.full_name.split(' ')[0] }}</h1>
+    <p class="lede">Pick a practice text or take a timed test. Every session is saved to your history.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('main.practice') }}">Practice a text</a>
+    <a class="btn btn-primary" href="{{ url_for('main.test_setup') }}">Start a timed test</a>
+  </div>
+</section>
+
+<section class="stat-grid">
+  {{ stat_card("Best test speed", summary.best_wpm, "WPM") }}
+  {{ stat_card("Average speed", summary.avg_wpm, "WPM", "Across all sessions") }}
+  {{ stat_card("Average accuracy", summary.avg_accuracy, "%") }}
+  {% if rank %}
+    {{ stat_card("Class rank", "#" ~ rank, "of " ~ class_size, "Best test with " ~ MIN_ACCURACY|int ~ "%+ accuracy") }}
+  {% else %}
+    {{ stat_card("Class rank", "–", "", "Pass a test with " ~ MIN_ACCURACY|int ~ "%+ accuracy to rank") }}
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Your progress</h2>
+      <a href="{{ url_for('stats.history') }}">Full history →</a>
+    </div>
+    <img class="chart" src="{{ url_for('stats.progress_png', user_id=g.user.id) }}" alt="Charts of words per minute and accuracy for your recent sessions">
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Keys to work on</h2></div>
+    <p class="card-sub">The characters you mistype most often.</p>
+    {{ error_list(top_errors) }}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent sessions</h2>
+    <a href="{{ url_for('stats.history') }}">See all →</a>
+  </div>
+  {{ results_table(recent) }}
+</section>
+{% endblock %}

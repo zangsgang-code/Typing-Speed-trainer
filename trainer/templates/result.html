@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat_card, level_badge %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">
+      {{ 'Timed test · ' ~ result.duration_seconds ~ ' seconds' if result.mode == 'test' else 'Practice session' }}
+      · {{ level_badge(result.level) }}
+    </p>
+    <h1>{{ 'Your result' if is_owner else result.full_name ~ "'s result" }}</h1>
+    <p class="lede">{{ result.text_title or 'Mixed passage' }} · {{ result.created_at[:16] }} UTC</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="{{ back_url }}">Back</a>
+    {% if is_owner %}<a class="btn btn-primary" href="{{ retry_url }}">Try again</a>{% endif %}
+  </div>
+</section>
+
+<section class="result-hero">
+  <div class="big-score">
+    <span class="unit">Words per minute</span>
+    <span class="value">{{ result.wpm }}</span>
+    <p>{{ verdict }}</p>
+  </div>
+  <div class="stat-grid">
+    {{ stat_card("Accuracy", result.accuracy, "%") }}
+    {{ stat_card("Raw speed", result.raw_wpm, "WPM", "Counts every typed character") }}
+    {{ stat_card("Errors", result.error_count, "", "Wrong characters left at the end") }}
+    {{ stat_card("Time", result.elapsed_seconds|round(1), "s") }}
+    {{ stat_card("Typed", result.typed_chars, "chars") }}
+    {{ stat_card("Correct", result.correct_chars, "chars") }}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>What you typed</h2></div>
+    {% if diff %}
+      <div class="diff">{% for cell in diff %}<span class="{{ cell.status }}"{% if cell.status == 'wrong' %} title="Expected {{ cell.expected|key }}, typed {{ cell.typed|key }}"{% endif %}>{{ '␣' if cell.status == 'wrong' and cell.expected == ' ' else cell.expected }}</span>{% endfor %}</div>
+      <div class="legend">
+        <span class="l-correct">Correct</span>
+        <span class="l-wrong">Mistake (hover to see what you typed)</span>
+        <span class="l-pending">Not reached</span>
+      </div>
+    {% else %}
+      <p class="empty">A character-by-character view is not available for this session.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Error analysis</h2></div>
+    {% if errors %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Expected key</th><th>Typed instead</th><th class="num">Times</th></tr>
+          </thead>
+          <tbody>
+            {% for e in errors %}
+              <tr>
+                <td><kbd class="kbd-sm">{{ e.expected_char|key }}</kbd></td>
+                <td><kbd class="kbd-sm">{{ e.typed_char|key }}</kbd></td>
+                <td class="num strong">{{ e.count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No mistakes. Every character was correct!</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

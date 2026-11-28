@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add practice text' if is_new else 'Edit practice text' }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Instructor</p>
+    <h1>{{ 'Add a practice text' if is_new else 'Edit "' ~ text.title ~ '"' }}</h1>
+    <p class="lede">Line breaks and extra spaces are combined into single spaces so the text is easy to type.</p>
+  </div>
+</section>
+
+<form class="card form narrow" method="post">
+  <div class="field-row">
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" value="{{ form.title }}" maxlength="80" required>
+    </div>
+    <div class="field">
+      <label for="level">Level</label>
+      <select id="level" name="level">
+        {% for level in LEVELS %}
+          <option value="{{ level }}" {{ 'selected' if form.level == level }}>{{ level|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for="content">Text to type</label>
+    <textarea class="input" id="content" name="content" required>{{ form.content }}</textarea>
+    <small>At least 20 characters. Use only characters that students can type on a standard keyboard.</small>
+  </div>
+  <div class="row-actions start">
+    <button class="btn btn-primary" type="submit">{{ 'Add text' if is_new else 'Save changes' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('instructor.texts') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

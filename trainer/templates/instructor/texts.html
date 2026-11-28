@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import level_badge %}
+{% block title %}Practice texts{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Instructor</p>
+    <h1>Practice texts</h1>
+    <p class="lede">These passages are used for practice sessions and timed tests. Timed tests pick texts from the chosen level at random.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="{{ url_for('instructor.new_text') }}">Add practice text</a>
+  </div>
+</section>
+
+<section class="card">
+  {% if texts %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Level</th>
+            <th class="num">Words</th>
+            <th>Added by</th>
+            <th class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for text in texts %}
+            <tr>
+              <td>
+                <strong>{{ text.title }}</strong>
+                <div class="muted small mono">{{ text.content|truncate(70) }}</div>
+              </td>
+              <td>{{ level_badge(text.level) }}</td>
+              <td class="num">{{ text.content.split()|length }}</td>
+              <td>{{ text.author or 'System' }}</td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('instructor.edit_text', text_id=text.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('instructor.delete_text', text_id=text.id) }}" onsubmit="return confirm('Delete this practice text?');">
+                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No practice texts yet. Add the first one.</p>
+  {% endif %}
+</section>
+{% endblock %}

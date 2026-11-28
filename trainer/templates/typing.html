@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import level_badge %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section id="typing-app" class="typing-page" data-mode="{{ attempt.mode }}" data-duration="{{ attempt.duration or 0 }}">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'Timed test' if attempt.mode == 'test' else 'Practice' }} · {{ level_badge(attempt.level) }}</p>
+      <h1>{{ heading }}</h1>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="{{ request.url }}">Restart</a>
+      <button type="button" class="btn btn-primary" id="finish-btn" disabled>Finish now</button>
+    </div>
+  </div>
+
+  <div class="live-stats">
+    <div class="live-stat">
+      <span class="live-label">{{ 'Time left' if attempt.mode == 'test' else 'Time' }}</span>
+      <span class="live-value" id="stat-time">{{ attempt.duration ~ 's' if attempt.duration else '0s' }}</span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Speed</span>
+      <span class="live-value"><span id="stat-wpm">0</span><small> WPM</small></span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Accuracy</span>
+      <span class="live-value" id="stat-accuracy">100%</span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Errors</span>
+      <span class="live-value" id="stat-errors">0</span>
+    </div>
+  </div>
+
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="typing-box" id="typing-box">
+    <div class="text-display" id="text-display" aria-hidden="true"></div>
+    <textarea id="typing-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage shown on screen"></textarea>
+    <div class="focus-hint">Click here, then start typing</div>
+  </div>
+
+  <p class="hint">
+    The timer starts with your first keystroke. Use Backspace to fix mistakes. Pasting is disabled.
+    {% if attempt.mode == 'practice' %}
+      The session ends when you type the last character.
+    {% else %}
+      The test ends automatically when time runs out.
+    {% endif %}
+  </p>
+
+  <form method="post" action="{{ url_for('main.submit') }}" id="submit-form">
+    <input type="hidden" name="token" value="{{ attempt.token }}">
+    <input type="hidden" name="typed" value="">
+    <input type="hidden" name="elapsed" value="">
+  </form>
+</section>
+<script type="application/json" id="target-text">{{ target|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/typing.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Typing Speed and Accuracy Trainer</p>
+    <h1>Type faster. Type cleaner. <em>See exactly where you slip.</em></h1>
+    <p class="lede">
+      Practice with texts sorted by level, take timed tests, and get an instant breakdown of your
+      words per minute, accuracy and the keys you miss most. Instructors follow every student's
+      progress and the class leaderboard in one place.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Create a free account</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.login') }}">I already have one</a>
+    </div>
+  </div>
+
+  <div class="hero-visual" aria-hidden="true">
+    <div class="keyboard">
+      <div class="kb-row">
+        {% for k in "QWERTYUIOP" %}<span class="kb-key {{ 'hot' if k in 'TY' }} {{ 'miss' if k == 'E' }}">{{ k }}</span>{% endfor %}
+      </div>
+      <div class="kb-row">
+        {% for k in "ASDFGHJKL" %}<span class="kb-key {{ 'hot' if k in 'FJ' }}">{{ k }}</span>{% endfor %}
+      </div>
+      <div class="kb-row">
+        {% for k in "ZXCVBNM" %}<span class="kb-key {{ 'miss' if k == 'N' }}">{{ k }}</span>{% endfor %}
+      </div>
+      <div class="kb-row"><span class="kb-key space hot">space</span></div>
+    </div>
+    <div class="hero-readout">
+      <div class="readout"><strong>62</strong><span>WPM</span></div>
+      <div class="readout"><strong>97.4%</strong><span>Accuracy</span></div>
+      <div class="readout"><strong>E · N</strong><span>Keys to fix</span></div>
+    </div>
+  </div>
+</section>
+
+<h2 class="section-title">Everything in one trainer</h2>
+<section class="feature-grid">
+  <div class="feature">
+    <div class="feature-icon">Aa</div>
+    <h3>Practice texts by level</h3>
+    <p>Beginner, intermediate and advanced passages, from home-row drills to numbers and symbols.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">60s</div>
+    <h3>Timed typing tests</h3>
+    <p>Choose 30, 60 or 120 seconds. The clock starts on your first keystroke and stops on its own.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">%</div>
+    <h3>WPM and accuracy</h3>
+    <p>Speed is counted from correct characters only, so careless typing never inflates your score.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">E→R</div>
+    <h3>Error analysis by character</h3>
+    <p>See which keys you miss, how often, and what you usually type instead.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">↗</div>
+    <h3>Progress history</h3>
+    <p>Charts of your speed and accuracy over time, plus a full log of every session.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">#1</div>
+    <h3>Class leaderboard</h3>
+    <p>Friendly competition ranked by best test speed, with a minimum accuracy to qualify.</p>
+  </div>
+</section>
+
+<h2 class="section-title">How it works</h2>
+<section class="steps">
+  <div class="step">
+    <h3>Join your class</h3>
+    <p>Sign up with the class code your instructor gives you, for example <code>CS101</code>.</p>
+  </div>
+  <div class="step">
+    <h3>Practice and test</h3>
+    <p>Warm up with practice texts, then take a timed test whenever you are ready.</p>
+  </div>
+  <div class="step">
+    <h3>Review and improve</h3>
+    <p>Study your result, fix the keys you miss most and climb the leaderboard.</p>
+  </div>
+</section>
+
+<section class="demo-box demo-wide">
+  <strong>Demo accounts</strong> (created automatically on first run):
+  instructor <code>teacher</code> / <code>teacher123</code>,
+  students <code>alice</code>, <code>ben</code>, <code>carla</code>, <code>dan</code> with password <code>student123</code>.
+</section>
+{% endblock %}

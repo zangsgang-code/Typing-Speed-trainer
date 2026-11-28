@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import level_badge %}
+{% block title %}Practice{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Practice texts</p>
+    <h1>Choose something to type</h1>
+    <p class="lede">
+      Practice sessions have no time limit. The clock starts on your first keystroke and the session
+      ends when you reach the last character. Start with beginner texts and move up as your accuracy improves.
+    </p>
+  </div>
+</section>
+
+<nav class="tabs">
+  <a href="{{ url_for('main.practice') }}" class="{{ 'active' if not selected }}">All levels</a>
+  {% for level in LEVELS %}
+    <a href="{{ url_for('main.practice', level=level) }}" class="{{ 'active' if selected == level }}">{{ level|title }}</a>
+  {% endfor %}
+</nav>
+
+{% for level, texts in grouped.items() %}
+<section class="level-section">
+  <div class="level-heading">
+    <h2>{{ level|title }}</h2>
+    <span class="muted">{{ texts|length }} text{{ 's' if texts|length != 1 }}</span>
+  </div>
+  {% if texts %}
+    <div class="text-grid">
+      {% for text in texts %}
+        <a class="text-card" href="{{ url_for('main.practice_text', text_id=text.id) }}">
+          <div class="text-meta">
+            {{ level_badge(text.level) }}
+            <span>{{ text.content.split()|length }} words</span>
+          </div>
+          <h3>{{ text.title }}</h3>
+          <p>{{ text.content|truncate(120) }}</p>
+          <span class="text-start">Start typing →</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No texts at this level yet.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

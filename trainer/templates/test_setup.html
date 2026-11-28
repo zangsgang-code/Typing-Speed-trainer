@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Timed test{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Timed test</p>
+    <h1>How fast can you type?</h1>
+    <p class="lede">Pick a difficulty and a length. Type as much of the passage as you can before time runs out.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <form class="card form" method="get" action="{{ url_for('main.test_start') }}">
+    <div class="field">
+      <span class="field-label">1. Difficulty</span>
+      <div class="choice-grid">
+        {% for level in LEVELS %}
+          <label class="choice">
+            <input type="radio" name="level" value="{{ level }}" {{ 'checked' if loop.first }}>
+            <span>
+              <strong>{{ level|title }}</strong>
+              <small>{{ level_hints[level] }}</small>
+              <small class="choice-meta">{{ counts.get(level, 0) }} texts</small>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">2. Length</span>
+      <div class="choice-grid choice-pills">
+        {% for d in durations %}
+          <label class="choice">
+            <input type="radio" name="duration" value="{{ d }}" {{ 'checked' if d == 60 }}>
+            <span><strong>{{ d }}</strong><small>seconds</small></span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-lg" type="submit">Start test</button>
+  </form>
+
+  <aside class="card">
+    <h2>How you are scored</h2>
+    <p class="muted">A "word" is counted as 5 characters, including spaces and punctuation.</p>
+    <div class="formula">WPM = (correct characters ÷ 5) ÷ minutes</div>
+    <div class="formula">Accuracy = correct characters ÷ typed characters × 100</div>
+    <ul class="plain-list">
+      <li>The timer starts on your first keystroke.</li>
+      <li>You can fix mistakes with Backspace before time runs out.</li>
+      <li>Only tests with at least {{ MIN_ACCURACY|int }}% accuracy count toward the class leaderboard.</li>
+      <li>Every mistake is recorded per character so you can see which keys need work.</li>
+      <li>Pasting text is disabled.</li>
+    </ul>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap wide">
+  <div class="card auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">Students join an existing class. Instructors create a class code to share.</p>
+    <form class="form" method="post">
+      <div class="field">
+        <span class="field-label">I am a</span>
+        <div class="choice-grid two">
+          <label class="choice">
+            <input type="radio" name="role" value="student" {{ 'checked' if form.role != 'instructor' }}>
+            <span><strong>Student</strong><small>Practice, take tests and join a leaderboard</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="role" value="instructor" {{ 'checked' if form.role == 'instructor' }}>
+            <span><strong>Instructor</strong><small>Manage texts and follow class progress</small></span>
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" value="{{ form.username }}" autocomplete="username" required>
+          <small>3 to 30 letters, numbers or underscores</small>
+        </div>
+        <div class="field">
+          <label for="class_code">Class code</label>
+          <input type="text" id="class_code" name="class_code" value="{{ form.class_code }}" placeholder="CS101" required>
+          <small>Students: ask your instructor. Instructors: choose one.</small>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" required>
+          <small>At least 6 characters</small>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+  </div>
+  <p class="auth-foot">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

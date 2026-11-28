@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat_card, results_table %}
+{% block title %}History{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Progress history</p>
+    <h1>Your typing journey</h1>
+    <p class="lede">Every practice session and timed test you have completed, with charts of how you are improving.</p>
+  </div>
+</section>
+
+<section class="stat-grid">
+  {{ stat_card("Sessions", summary.total_sessions, "", summary.tests_taken ~ " tests · " ~ summary.practice_sessions ~ " practice") }}
+  {{ stat_card("Best test speed", summary.best_wpm, "WPM") }}
+  {{ stat_card("Average accuracy", summary.avg_accuracy, "%") }}
+  {{ stat_card("Time typing", summary.minutes_typed, "min") }}
+</section>
+
+<section class="grid-2 even">
+  <div class="card">
+    <div class="card-head"><h2>Speed and accuracy over time</h2></div>
+    <img class="chart" src="{{ url_for('stats.progress_png', user_id=g.user.id) }}" alt="Charts of words per minute and accuracy across your last 30 sessions">
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Error analysis by character</h2></div>
+    <img class="chart" src="{{ url_for('stats.errors_png', user_id=g.user.id) }}" alt="Bar chart of the characters you mistype most often">
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>All sessions</h2>
+    <nav class="tabs tabs-sm">
+      <a href="{{ url_for('stats.history') }}" class="{{ 'active' if not mode }}">All</a>
+      <a href="{{ url_for('stats.history', mode='test') }}" class="{{ 'active' if mode == 'test' }}">Tests</a>
+      <a href="{{ url_for('stats.history', mode='practice') }}" class="{{ 'active' if mode == 'practice' }}">Practice</a>
+    </nav>
+  </div>
+  {{ results_table(results) }}
+</section>
+{% endblock %}
