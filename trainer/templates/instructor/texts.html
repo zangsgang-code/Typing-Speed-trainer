@@ -37,12 +37,17 @@
               <td class="num">{{ text.content.split()|length }}</td>
               <td>{{ text.author or 'System' }}</td>
               <td>
+                {% if text.created_by is none or text.created_by == g.user.id %}
                 <div class="row-actions">
                   <a class="btn btn-ghost btn-sm" href="{{ url_for('instructor.edit_text', text_id=text.id) }}">Edit</a>
                   <form method="post" action="{{ url_for('instructor.delete_text', text_id=text.id) }}" onsubmit="return confirm('Delete this practice text?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-danger btn-sm" type="submit">Delete</button>
                   </form>
                 </div>
+                {% else %}
+                <span class="muted small">Managed by {{ text.author }}</span>
+                {% endif %}
               </td>
             </tr>
           {% endfor %}

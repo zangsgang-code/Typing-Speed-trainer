@@ -3,7 +3,8 @@ from collections import defaultdict
 from .db import get_db
 from .typing_logic import key_name
 
-LEVEL_ORDER = "CASE level WHEN 'beginner' THEN 1 WHEN 'intermediate' THEN 2 ELSE 3 END"
+def _level_order(column="level"):
+    return f"CASE {column} WHEN 'beginner' THEN 1 WHEN 'intermediate' THEN 2 ELSE 3 END"
 
 
 def get_user(user_id):
@@ -12,6 +13,19 @@ def get_user(user_id):
 
 def get_user_by_username(username):
     return get_db().execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+
+def set_password(user_id, password_hash):
+    db = get_db()
+    db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
+    db.commit()
+
+
+def delete_user(user_id):
+    """Remove a user. Their results and character errors are removed with them."""
+    db = get_db()
+    db.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    db.commit()
 
 
 def class_exists(class_code):
@@ -27,14 +41,14 @@ def texts_by_level(level=None):
         return db.execute(
             "SELECT * FROM texts WHERE level = ? ORDER BY title", (level,)
         ).fetchall()
-    return db.execute(f"SELECT * FROM texts ORDER BY {LEVEL_ORDER}, title").fetchall()
+    return db.execute(f"SELECT * FROM texts ORDER BY {_level_order()}, title").fetchall()
 
 
 def texts_with_authors():
     return get_db().execute(
         "SELECT t.*, u.full_name AS author FROM texts t "
         "LEFT JOIN users u ON u.id = t.created_by "
-        "ORDER BY CASE t.level WHEN 'beginner' THEN 1 WHEN 'intermediate' THEN 2 ELSE 3 END, t.title"
+        f"ORDER BY {_level_order('t.level')}, t.title"
     ).fetchall()
 
 
@@ -146,7 +160,16 @@ def user_summary(user_id):
     return {key: (row[key] or 0) for key in row.keys()}
 
 
-def user_results(user_id, mode=None, limit=None):
+def count_user_results(user_id, mode=None):
+    sql = "SELECT COUNT(*) AS total FROM results WHERE user_id = ?"
+    params = [user_id]
+    if mode in ("practice", "test"):
+        sql += " AND mode = ?"
+        params.append(mode)
+    return get_db().execute(sql, params).fetchone()["total"]
+
+
+def user_results(user_id, mode=None, limit=None, offset=0):
     sql = "SELECT * FROM results WHERE user_id = ?"
     params = [user_id]
     if mode in ("practice", "test"):
@@ -154,9 +177,21 @@ def user_results(user_id, mode=None, limit=None):
         params.append(mode)
     sql += " ORDER BY created_at DESC, id DESC"
     if limit:
-        sql += " LIMIT ?"
-        params.append(limit)
+        sql += " LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
     return get_db().execute(sql, params).fetchall()
+
+
+def class_results(class_code):
+    return get_db().execute(
+        "SELECT u.username, u.full_name, r.id, r.created_at, r.mode, r.level, "
+        "r.duration_seconds, r.elapsed_seconds, r.typed_chars, r.correct_chars, "
+        "r.error_count, r.wpm, r.raw_wpm, r.accuracy "
+        "FROM results r JOIN users u ON u.id = r.user_id "
+        "WHERE u.class_code = ? AND u.role = 'student' "
+        "ORDER BY u.full_name, r.created_at, r.id",
+        (class_code,),
+    ).fetchall()
 
 
 def progress_series(user_id, limit=30):
@@ -204,15 +239,16 @@ def class_top_errors(class_code, limit=10):
     return _error_rows("u.class_code = ? AND u.role = 'student'", (class_code,), limit)
 
 
-def leaderboard(class_code, min_accuracy, level=None, days=None):
+def leaderboard(class_code, min_accuracy, level=None, days=None, min_chars=0):
     sql = (
         "SELECT u.id, u.full_name, u.username, MAX(r.wpm) AS best_wpm, "
         "ROUND(AVG(r.accuracy), 1) AS avg_accuracy, COUNT(r.id) AS tests, "
         "MAX(r.created_at) AS last_test "
         "FROM users u JOIN results r ON r.user_id = u.id "
-        "WHERE u.class_code = ? AND u.role = 'student' AND r.mode = 'test' AND r.accuracy >= ?"
+        "WHERE u.class_code = ? AND u.role = 'student' AND r.mode = 'test' "
+        "AND r.accuracy >= ? AND r.typed_chars >= ?"
     )
-    params = [class_code, min_accuracy]
+    params = [class_code, min_accuracy, min_chars]
     if level:
         sql += " AND r.level = ?"
         params.append(level)

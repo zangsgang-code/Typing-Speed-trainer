@@ -43,7 +43,9 @@ def dashboard():
 
     user_id = g.user["id"]
     board = queries.leaderboard(
-        g.user["class_code"], current_app.config["LEADERBOARD_MIN_ACCURACY"]
+        g.user["class_code"],
+        current_app.config["LEADERBOARD_MIN_ACCURACY"],
+        min_chars=current_app.config["LEADERBOARD_MIN_CHARS"],
     )
     rank = next((index + 1 for index, row in enumerate(board) if row["id"] == user_id), None)
     return render_template(
@@ -223,6 +225,7 @@ def _trusted_elapsed(attempt, client_elapsed):
 def _retry_url(mode, level, text_ids, duration):
     if mode == "test" and duration:
         return url_for("main.test_start", level=level, duration=duration)
-    if text_ids and text_ids[0]:
+    if text_ids and text_ids[0] and queries.get_text(text_ids[0]) is not None:
         return url_for("main.practice_text", text_id=text_ids[0])
-    return url_for("main.practice")
+    # The text was deleted (or this was a test result): fall back to the level's list.
+    return url_for("main.practice", level=level)

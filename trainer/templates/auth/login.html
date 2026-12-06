@@ -6,6 +6,7 @@
     <h1>Welcome back</h1>
     <p class="muted">Log in to continue practicing.</p>
     <form class="form" method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field">
         <label for="username">Username</label>
         <input type="text" id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus>
@@ -16,11 +17,13 @@
       </div>
       <button class="btn btn-primary btn-block" type="submit">Log in</button>
     </form>
+    {% if SHOW_DEMO_ACCOUNTS %}
     <div class="demo-box">
       <strong>Demo accounts</strong><br>
       Instructor: <code>teacher</code> / <code>teacher123</code><br>
       Student: <code>alice</code> / <code>student123</code>
     </div>
+    {% endif %}
   </div>
   <p class="auth-foot">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
 </div>

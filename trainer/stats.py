@@ -2,6 +2,7 @@ from flask import Blueprint, Response, abort, current_app, g, render_template, r
 
 from . import charts, queries
 from .auth import instructor_required, login_required
+from .pagination import get_page
 
 bp = Blueprint("stats", __name__)
 
@@ -28,10 +29,12 @@ def history():
     if mode not in ("practice", "test"):
         mode = None
     user_id = g.user["id"]
+    page = get_page(queries.count_user_results(user_id, mode))
     return render_template(
         "history.html",
         mode=mode,
-        results=queries.user_results(user_id, mode),
+        results=queries.user_results(user_id, mode, limit=page.per_page, offset=page.offset),
+        page=page,
         summary=queries.user_summary(user_id),
     )
 
@@ -50,6 +53,7 @@ def leaderboard():
         current_app.config["LEADERBOARD_MIN_ACCURACY"],
         level=level,
         days=None if period == "all" else int(period),
+        min_chars=current_app.config["LEADERBOARD_MIN_CHARS"],
     )
     return render_template(
         "leaderboard.html",

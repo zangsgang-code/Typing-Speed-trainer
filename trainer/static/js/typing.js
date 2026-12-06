@@ -15,6 +15,8 @@
   const finishButton = document.getElementById("finish-btn");
   const form = document.getElementById("submit-form");
   const progressBar = document.getElementById("progress-bar");
+  const statusRegion = document.getElementById("typing-status");
+  let announcedEnding = false;
   const stats = {
     time: document.getElementById("stat-time"),
     wpm: document.getElementById("stat-wpm"),
@@ -41,6 +43,12 @@
     display.appendChild(fragment);
     if (spans.length) {
       spans[0].classList.add("current");
+    }
+  }
+
+  function announce(message) {
+    if (statusRegion) {
+      statusRegion.textContent = message;
     }
   }
 
@@ -116,6 +124,10 @@
       stats.time.textContent = Math.ceil(remaining) + "s";
       progressBar.style.width = Math.min(100, (seconds / duration) * 100) + "%";
       app.classList.toggle("ending", remaining <= 10 && startTime !== null);
+      if (remaining <= 10 && startTime !== null && !announcedEnding) {
+        announcedEnding = true;
+        announce("Ten seconds left.");
+      }
     } else {
       stats.time.textContent = formatClock(seconds);
       progressBar.style.width = (value.length / target.length) * 100 + "%";
@@ -134,6 +146,7 @@
     timerId = window.setInterval(tick, 200);
     finishButton.disabled = false;
     app.classList.add("running");
+    announce("Timer started.");
   }
 
   function finish() {
@@ -147,6 +160,9 @@
     input.disabled = true;
     finishButton.disabled = true;
     finishButton.textContent = "Saving…";
+    announce(
+      "Finished. " + stats.wpm.textContent + " words per minute, " + stats.accuracy.textContent + " accuracy. Saving your result."
+    );
     app.classList.remove("running");
     app.classList.add("finished");
     form.elements.typed.value = input.value;

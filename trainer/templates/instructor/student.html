@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, results_table, error_list %}
+{% from "_macros.html" import stat_card, results_table, error_list, pagination %}
 {% block title %}{{ student.full_name }}{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -34,5 +34,22 @@
 <section class="card">
   <div class="card-head"><h2>All sessions</h2></div>
   {{ results_table(results, "This student has not completed any sessions yet.") }}
+  {{ pagination(page) }}
+</section>
+
+<section class="card danger-zone">
+  <div class="card-head"><h2>Manage account</h2></div>
+  <div class="row-actions start">
+    <form method="post" action="{{ url_for('instructor.reset_password', user_id=student.id) }}" class="form-inline" onsubmit="return confirm('Set a new temporary password for {{ student.full_name|e }}?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="sr-only" for="new_password">New temporary password</label>
+      <input type="text" id="new_password" name="password" placeholder="New temporary password" autocomplete="off" minlength="{{ MIN_PASSWORD_LENGTH }}" required>
+      <button class="btn btn-ghost btn-sm" type="submit">Reset password</button>
+    </form>
+    <form method="post" action="{{ url_for('instructor.remove_student', user_id=student.id) }}" onsubmit="return confirm('Remove {{ student.full_name|e }} and all of their results? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger btn-sm" type="submit">Remove student</button>
+    </form>
+  </div>
 </section>
 {% endblock %}

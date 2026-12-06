@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, error_list %}
+{% from "_macros.html" import stat_card, error_list, pagination %}
 {% block title %}My class{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -30,7 +30,12 @@
 </section>
 
 <section class="card">
-  <div class="card-head"><h2>Students</h2></div>
+  <div class="card-head">
+    <h2>Students</h2>
+    {% if students %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('instructor.export_csv') }}">Export results (CSV)</a>
+    {% endif %}
+  </div>
   {% if students %}
     <div class="table-wrap">
       <table class="table">
@@ -62,6 +67,7 @@
         </tbody>
       </table>
     </div>
+    {{ pagination(page) }}
   {% else %}
     <p class="empty">No students have joined yet. Share the class code above to get started.</p>
   {% endif %}

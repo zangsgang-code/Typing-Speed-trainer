@@ -53,6 +53,20 @@ Practice
 {% endif %}
 {% endmacro %}
 
+{% macro pagination(page) %}
+{% if page.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page.has_prev %}
+    <a class="btn btn-ghost btn-sm" rel="prev" href="{{ page_url(page.number - 1) }}">← Previous</a>
+  {% endif %}
+  <span class="muted small">Page {{ page.number }} of {{ page.pages }} · {{ page.total }} total</span>
+  {% if page.has_next %}
+    <a class="btn btn-ghost btn-sm" rel="next" href="{{ page_url(page.number + 1) }}">Next →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
 {% macro error_list(errors, empty="No mistakes recorded yet. Keep it up!") %}
 {% if errors %}
 <ul class="error-list">

@@ -6,3 +6,5 @@ instance/
 .pytest_cache/
 .coverage
 htmlcov/
+.venv-1/
+.env

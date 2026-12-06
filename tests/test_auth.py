@@ -6,8 +6,8 @@ def _register(client, **overrides):
     data = {
         "full_name": "Eve Santos",
         "username": "eve",
-        "password": "secret1",
-        "confirm": "secret1",
+        "password": "secret123",
+        "confirm": "secret123",
         "role": "student",
         "class_code": "cs101",
     }
@@ -29,7 +29,14 @@ def test_register_student_with_unknown_class_fails(client):
 
 
 def test_register_instructor_can_create_new_class(client, query):
-    _register(client, username="mrlee", full_name="Mr. Lee", role="instructor", class_code="ENG-7")
+    _register(
+        client,
+        username="mrlee",
+        full_name="Mr. Lee",
+        role="instructor",
+        class_code="ENG-7",
+        invite_code="test-invite",
+    )
     user = query("SELECT * FROM users WHERE username = 'mrlee'")[0]
     assert user["role"] == "instructor"
     assert user["class_code"] == "ENG-7"

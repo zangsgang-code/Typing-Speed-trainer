@@ -6,6 +6,7 @@
     <h1>Create your account</h1>
     <p class="muted">Students join an existing class. Instructors create a class code to share.</p>
     <form class="form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field">
         <span class="field-label">I am a</span>
         <div class="choice-grid two">
@@ -14,7 +15,7 @@
             <span><strong>Student</strong><small>Practice, take tests and join a leaderboard</small></span>
           </label>
           <label class="choice">
-            <input type="radio" name="role" value="instructor" {{ 'checked' if form.role == 'instructor' }}>
+            <input type="radio" name="role" value="instructor" {{ 'checked' if form.role == 'instructor' }} {{ 'disabled' if not INSTRUCTOR_SIGNUP }}>
             <span><strong>Instructor</strong><small>Manage texts and follow class progress</small></span>
           </label>
         </div>
@@ -39,13 +40,20 @@
         <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" name="password" autocomplete="new-password" required>
-          <small>At least 6 characters</small>
+          <small>At least {{ MIN_PASSWORD_LENGTH }} characters</small>
         </div>
         <div class="field">
           <label for="confirm">Confirm password</label>
           <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
         </div>
       </div>
+      {% if INSTRUCTOR_SIGNUP %}
+      <div class="field">
+        <label for="invite_code">Instructor invite code</label>
+        <input type="password" id="invite_code" name="invite_code" autocomplete="off">
+        <small>Instructors only. Ask the site administrator for the code.</small>
+      </div>
+      {% endif %}
       <button class="btn btn-primary btn-block" type="submit">Create account</button>
     </form>
   </div>

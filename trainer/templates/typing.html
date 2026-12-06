@@ -37,7 +37,8 @@
 
   <div class="typing-box" id="typing-box">
     <div class="text-display" id="text-display" aria-hidden="true"></div>
-    <textarea id="typing-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage shown on screen"></textarea>
+    <p class="sr-only" id="target-sr">{{ target }}</p>
+    <textarea id="typing-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage shown on screen" aria-describedby="target-sr"></textarea>
     <div class="focus-hint">Click here, then start typing</div>
   </div>
 
@@ -50,7 +51,10 @@
     {% endif %}
   </p>
 
+  <div class="sr-only" id="typing-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
   <form method="post" action="{{ url_for('main.submit') }}" id="submit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="token" value="{{ attempt.token }}">
     <input type="hidden" name="typed" value="">
     <input type="hidden" name="elapsed" value="">

@@ -2,7 +2,7 @@
 
 A Flask web app where students practice typing, take timed tests, and see their words per minute (WPM), accuracy and most-missed keys. Instructors manage the practice texts and follow their class's progress and leaderboard.
 
-**Stack:** Python, Flask, SQLite, Matplotlib, pytest
+**Stack:** Python, Flask, Flask-WTF (CSRF), SQLite, Matplotlib, pytest, waitress (production server)
 
 ---
 
@@ -16,14 +16,14 @@ A Flask web app where students practice typing, take timed tests, and see their 
    ```
    python -m venv .venv
    .venv\Scripts\activate
-   pip install -r requirements.txt
+   pip install -r requirements-dev.txt
    ```
 
    **macOS / Linux**
    ```
    python3 -m venv .venv
    source .venv/bin/activate
-   pip install -r requirements.txt
+   pip install -r requirements-dev.txt
    ```
 
 4. Pick the interpreter: **Ctrl+Shift+P → Python: Select Interpreter → .venv**.
@@ -37,9 +37,11 @@ A Flask web app where students practice typing, take timed tests, and see their 
 > Windows has blocked that port, often because Hyper-V, WSL or Docker reserved it. Use another port, for example `flask run --port 8080`.
 > To see which ports are blocked, run `netsh interface ipv4 show excludedportrange protocol=tcp`.
 
-The SQLite database (`instance/typetrack.sqlite`) is created automatically the first time the app starts. It comes with practice texts and demo accounts.
+The SQLite database (`instance/typetrack.sqlite`) is created automatically the first time the app starts. In development it comes with practice texts and demo accounts.
 
-### Demo accounts
+### Demo accounts (development only)
+
+Demo accounts are only created when `TYPETRACK_ENV` is not `production` (or when `TYPETRACK_SEED_DEMO=1`).
 
 | Role       | Username                     | Password     |
 |------------|------------------------------|--------------|
@@ -47,6 +49,27 @@ The SQLite database (`instance/typetrack.sqlite`) is created automatically the f
 | Student    | `alice`, `ben`, `carla`, `dan` | `student123` |
 
 All demo users are in class **CS101**, and the demo students already have about two weeks of results, so the charts and leaderboard have data in them.
+
+To register a new **instructor** in development, enter the invite code `typetrack-dev` on the sign-up page.
+
+### Running in production
+
+Set the environment variables below (see `.env.example`), then start the app with waitress instead of the Flask development server:
+
+| Variable | Purpose |
+|---|---|
+| `TYPETRACK_ENV=production` | Strict mode: `SECRET_KEY` is required, no demo accounts, secure cookies |
+| `SECRET_KEY` | Long random string that signs session cookies (the app refuses to start without it) |
+| `TYPETRACK_INSTRUCTOR_CODE` | Invite code instructors must enter to register. Leave unset to disable instructor sign-up |
+| `TYPETRACK_SECURE_COOKIES` | Defaults to on in production. Set to `0` only if you are not serving over HTTPS |
+| `TYPETRACK_SEED_DEMO` | Set to `1` to create the demo accounts anyway |
+| `TYPETRACK_DATABASE` | Path of the SQLite file (default `instance/typetrack.sqlite`) |
+
+```
+waitress-serve --listen=0.0.0.0:8000 app:app
+```
+
+Put it behind an HTTPS reverse proxy. Login throttling is kept in memory, so run a single process (or add a shared store) if you scale out.
 
 ### Reset the database
 
@@ -65,7 +88,7 @@ The first command rebuilds the database with demo data. The second rebuilds it w
 pytest
 ```
 
-You can also use the **Testing** panel (beaker icon) in VS Code, or press F5 and choose **Run tests (pytest)**.
+CI runs the same command on every push and pull request (`.github/workflows/tests.yml`). You can also use the **Testing** panel (beaker icon) in VS Code, or press F5 and choose **Run tests (pytest)**.
 
 ---
 
@@ -79,9 +102,13 @@ You can also use the **Testing** panel (beaker icon) in VS Code, or press F5 and
 | WPM and accuracy computed on the server | Result page |
 | Error analysis by character (expected key, typed key, count) | Result page, Dashboard, History |
 | Progress history with Matplotlib charts | **History** page |
-| Class leaderboard (best test WPM, 80%+ accuracy to qualify) | **Leaderboard** page |
+| Class leaderboard (best test WPM, 80%+ accuracy and at least 50 typed characters to qualify) | **Leaderboard** page |
 | Class overview, per-student detail, class error chart | Instructor **My Class** page |
-| Add, edit and delete practice texts | Instructor **Practice Texts** page |
+| Add, edit and delete practice texts (only your own or shared ones) | Instructor **Practice Texts** page |
+| Reset a student's password or remove a student | Student detail page |
+| Export the class's results as CSV | Instructor **My Class** page |
+| Change your own password | **Password** link in the header |
+| Paginated history and student lists | History, My Class, student detail |
 
 ### How scores are calculated
 
@@ -96,6 +123,18 @@ You can also use the **Testing** panel (beaker icon) in VS Code, or press F5 and
 - Each typing session gets a one-time token stored in the server session, so results cannot be submitted twice or forged without starting a session.
 - The server compares the time the browser reports against its own clock, and caps timed tests at their length.
 - Results faster than 250 raw WPM are rejected, and pasting is blocked in the typing box.
+- Tests shorter than 50 typed characters never reach the leaderboard.
+
+These checks make casual cheating harder but cannot prove a human typed the text: the browser reports what was typed, and the server only sees the final result. Treat leaderboard scores as friendly competition rather than proof.
+
+### Security
+
+- CSRF tokens on every form (Flask-WTF); logout is POST-only.
+- Login throttling: 5 failed attempts lock a username and address out for 5 minutes.
+- Passwords are hashed and must be at least 8 characters. Users can change their own, and instructors can reset a student's.
+- Instructor sign-up needs an invite code, and instructors can only edit or delete their own practice texts.
+- Sessions expire after 12 hours, and cookies are HttpOnly and SameSite=Lax (Secure in production).
+- CSV exports neutralise spreadsheet formulas.
 
 ---
 
@@ -105,7 +144,11 @@ You can also use the **Testing** panel (beaker icon) in VS Code, or press F5 and
 typing-speed-trainer/
 ├── app.py                     Entry point (flask run / python app.py)
 ├── config.py                  Settings: levels, test lengths, leaderboard rules
-├── requirements.txt
+├── requirements.txt           Runtime dependencies
+├── requirements-dev.txt       Adds pytest
+├── .env.example               Production environment variables
+├── .github/workflows/         CI: runs pytest
+├── LICENSE                    MIT
 ├── pytest.ini
 ├── .vscode/                   Run/debug configs and editor settings
 ├── instance/                  SQLite database (created automatically)
@@ -117,10 +160,11 @@ typing-speed-trainer/
 │   ├── typing_logic.py        WPM, accuracy, per-character comparison
 │   ├── queries.py             All database reads and writes
 │   ├── charts.py              Matplotlib progress and error charts (PNG)
-│   ├── auth.py                Register, log in, log out, access control
+│   ├── auth.py                Register, log in/out, throttling, change password
+│   ├── pagination.py          Page helper and page_url template function
 │   ├── main.py                Dashboard, practice, timed tests, results
 │   ├── stats.py               History, leaderboard, chart images
-│   ├── instructor.py          Class overview, student detail, text management
+│   ├── instructor.py          Class overview, student management, CSV export, texts
 │   ├── templates/             Jinja HTML pages
 │   └── static/
 │       ├── css/style.css      All styling
@@ -129,6 +173,8 @@ typing-speed-trainer/
     ├── conftest.py            Test app with a temporary database
     ├── test_typing_logic.py   WPM, accuracy and error analysis
     ├── test_auth.py           Registration, login, protected pages
+    ├── test_security.py       CSRF, throttling, invite code, passwords, redirects
+    ├── test_instructor_features.py  Ownership, reset/remove, pagination, CSV
     ├── test_typing_flow.py    Practice, tests, results, leaderboard, instructor
     └── test_charts.py         Chart rendering and chart permissions
 ```
@@ -140,7 +186,8 @@ typing-speed-trainer/
 | URL | Who | Purpose |
 |---|---|---|
 | `/` | Everyone | Landing page |
-| `/auth/register`, `/auth/login` | Everyone | Accounts (students join with a class code) |
+| `/auth/register`, `/auth/login` | Everyone | Accounts (students join with a class code, instructors need an invite code) |
+| `/auth/password` | Logged in | Change your password |
 | `/dashboard` | Students | Summary stats, progress chart, keys to work on |
 | `/practice` | Logged in | Practice texts grouped by level |
 | `/test` | Logged in | Choose a level and length for a timed test |
@@ -148,5 +195,6 @@ typing-speed-trainer/
 | `/history` | Logged in | All sessions plus progress and error charts |
 | `/leaderboard` | Logged in | Class ranking with level and period filters |
 | `/instructor/` | Instructors | Class overview and class-wide error analysis |
-| `/instructor/students/<id>` | Instructors | One student's full history |
+| `/instructor/students/<id>` | Instructors | One student's full history, password reset, removal |
+| `/instructor/export.csv` | Instructors | Download class results as CSV |
 | `/instructor/texts` | Instructors | Manage practice texts |

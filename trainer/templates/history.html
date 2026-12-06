@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, results_table %}
+{% from "_macros.html" import stat_card, results_table, pagination %}
 {% block title %}History{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -38,5 +38,6 @@
     </nav>
   </div>
   {{ results_table(results) }}
+  {{ pagination(page) }}
 </section>
 {% endblock %}
