@@ -57,9 +57,10 @@ def create_app(config_object=Config, overrides=None):
     from .auth import bp as auth_bp
     from .instructor import bp as instructor_bp
     from .main import bp as main_bp
+    from .race import bp as race_bp
     from .stats import bp as stats_bp
 
-    for blueprint in (auth_bp, main_bp, stats_bp, instructor_bp):
+    for blueprint in (auth_bp, main_bp, stats_bp, instructor_bp, race_bp):
         app.register_blueprint(blueprint)
 
     from .typing_logic import key_name

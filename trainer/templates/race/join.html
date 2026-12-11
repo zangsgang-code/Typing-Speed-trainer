@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import level_badge %}
+{% block title %}Join race {{ race.code }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card join-card">
+    <p class="eyebrow">Race invite · {{ level_badge(race.level) }}</p>
+    <h1>Room <span class="mono">{{ race.code }}</span></h1>
+    <p class="muted">{{ player_count }} of {{ config.RACE_MAX_PLAYERS }} players have joined.</p>
+    {% if problem %}
+      <p class="empty">{{ problem }}</p>
+      <a class="btn btn-ghost btn-block" href="{{ url_for('race.lobby') }}">Back to races</a>
+    {% else %}
+      <form class="form" method="post" action="{{ url_for('race.join') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="code" value="{{ race.code }}">
+        <button class="btn btn-primary btn-block" type="submit">Join race</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

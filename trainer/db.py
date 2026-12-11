@@ -29,6 +29,7 @@ def init_db(with_demo=True):
     db = get_db()
     with current_app.open_resource("schema.sql") as schema:
         db.executescript(schema.read().decode("utf-8"))
+    apply_race_schema(db)
     instructor_id = _seed_users(db) if with_demo else None
     _seed_texts(db, instructor_id)
     if with_demo:
@@ -43,7 +44,15 @@ def ensure_database():
     ).fetchone()
     if exists is None:
         init_db(with_demo=current_app.config.get("SEED_DEMO", True))
+    else:
+        apply_race_schema(db)
+        db.commit()
     close_db()
+
+
+def apply_race_schema(db):
+    with current_app.open_resource("race_schema.sql") as schema:
+        db.executescript(schema.read().decode("utf-8"))
 
 
 def _seed_users(db):

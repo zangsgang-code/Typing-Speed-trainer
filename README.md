@@ -109,6 +109,8 @@ CI runs the same command on every push and pull request (`.github/workflows/test
 | Export the class's results as CSV | Instructor **My Class** page |
 | Change your own password | **Password** link in the header |
 | Paginated history and student lists | History, My Class, student detail |
+| Race friends in a private room with a party code or invite link (up to 6 players) | **Race** page |
+| Race against an AI opponent on Easy, Normal or Hard | **Race** page |
 
 ### How scores are calculated
 
@@ -118,12 +120,31 @@ CI runs the same command on every push and pull request (`.github/workflows/test
 - **Accuracy** = correct characters ÷ typed characters × 100
 - Each wrong character is saved as a pair (expected key, typed key), which powers the error analysis.
 
+### Typing races
+
+Open **Race** in the top menu. There are three ways to play:
+
+1. **Create a room.** You get a 6-character party code (for example `K7P2QX`). Share the code, or press **Copy invite link** and send the link. Up to 6 players can join.
+2. **Join with a code.** Type the code a friend gave you, or open their invite link.
+3. **Race against AI.** Pick a difficulty:
+
+   | Difficulty | AI typing speed | AI accuracy |
+   |---|---|---|
+   | Easy | 26–34 WPM | 90–94% |
+   | Normal | 50–60 WPM | 94–97% |
+   | Hard | 82–95 WPM | 97–99.5% |
+
+The host presses **Start race**. After a 3-second countdown everyone types the same passage, and each player's car moves along the track as they type correctly. A mistake must be fixed with Backspace before you can move on. The race ends when every player has finished or after 3 minutes. Places, WPM, accuracy and times are shown at the end, and **Rematch** opens a new room that the other players can join with one click.
+
+Race results are kept separately from your practice and test history, so they do not change your dashboard, history or the class leaderboard. The race tables are added automatically the first time the new version starts, so existing databases keep all their data.
+
 ### Fair-play checks
 
 - Each typing session gets a one-time token stored in the server session, so results cannot be submitted twice or forged without starting a session.
 - The server compares the time the browser reports against its own clock, and caps timed tests at their length.
 - Results faster than 250 raw WPM are rejected, and pasting is blocked in the typing box.
 - Tests shorter than 50 typed characters never reach the leaderboard.
+- In races the server only counts correctly typed characters, times every player with its own clock, and ignores progress faster than 250 WPM.
 
 These checks make casual cheating harder but cannot prove a human typed the text: the browser reports what was typed, and the server only sees the final result. Treat leaderboard scores as friendly competition rather than proof.
 
@@ -165,10 +186,14 @@ typing-speed-trainer/
 │   ├── main.py                Dashboard, practice, timed tests, results
 │   ├── stats.py               History, leaderboard, chart images
 │   ├── instructor.py          Class overview, student management, CSV export, texts
+│   ├── race.py                Race pages: lobby, rooms, join, start, progress, rematch
+│   ├── race_engine.py         Race rules: party codes, AI opponents, places, time limits
+│   ├── race_schema.sql        Tables: races, race_players
 │   ├── templates/             Jinja HTML pages
 │   └── static/
 │       ├── css/style.css      All styling
-│       └── js/typing.js       Live typing screen (highlighting, timer, stats)
+│       ├── js/typing.js       Live typing screen (highlighting, timer, stats)
+│       └── js/race.js         Live race screen (track, countdown, typing, results)
 └── tests/
     ├── conftest.py            Test app with a temporary database
     ├── test_typing_logic.py   WPM, accuracy and error analysis
@@ -176,7 +201,8 @@ typing-speed-trainer/
     ├── test_security.py       CSRF, throttling, invite code, passwords, redirects
     ├── test_instructor_features.py  Ownership, reset/remove, pagination, CSV
     ├── test_typing_flow.py    Practice, tests, results, leaderboard, instructor
-    └── test_charts.py         Chart rendering and chart permissions
+    ├── test_charts.py         Chart rendering and chart permissions
+    └── test_race.py           Rooms, invite codes, AI difficulties, places, rematch
 ```
 
 ---
@@ -198,3 +224,5 @@ typing-speed-trainer/
 | `/instructor/students/<id>` | Instructors | One student's full history, password reset, removal |
 | `/instructor/export.csv` | Instructors | Download class results as CSV |
 | `/instructor/texts` | Instructors | Manage practice texts |
+| `/race/` | Logged in | Create a room, join with a code, or race the AI |
+| `/race/<code>` | Logged in | The race room: invite code, track, countdown, typing, results |

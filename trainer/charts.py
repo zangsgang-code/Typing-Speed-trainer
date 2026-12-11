@@ -9,11 +9,11 @@ from matplotlib.ticker import MaxNLocator
 
 from .typing_logic import KEY_NAMES
 
-SPEED_COLOR = "#257de0"
-ERROR_COLOR = "#f47230"
-TEXT_COLOR = "#191919"
-MUTED_COLOR = "#666666"
-GRID_COLOR = "#e8e6e1"
+SPEED_COLOR = "#27272a"
+ERROR_COLOR = "#71717a"
+TEXT_COLOR = "#18181b"
+MUTED_COLOR = "#71717a"
+GRID_COLOR = "#ececee"
 SURFACE_COLOR = "#ffffff"
 
 

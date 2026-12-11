@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "_macros.html" import level_badge %}
+{% block title %}Race {{ race.code }}{% endblock %}
+{% block content %}
+<section id="race-app" class="race-page"
+  data-kind="{{ race.kind }}"
+  data-state-url="{{ url_for('race.state', code=race.code) }}"
+  data-progress-url="{{ url_for('race.progress', code=race.code) }}"
+  data-start-url="{{ url_for('race.start', code=race.code) }}">
+
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">
+        {{ 'Race vs AI · ' ~ profile.label if race.kind == 'ai' else 'Friends room' }} · {{ level_badge(race.level) }}
+      </p>
+      <h1>{{ 'You vs ' ~ profile.name if race.kind == 'ai' else 'Room ' ~ race.code }}</h1>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="{{ url_for('race.lobby') }}">All races</a>
+      <form id="leave-form" class="inline-form" method="post" action="{{ url_for('race.leave', code=race.code) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost" type="submit">Leave room</button>
+      </form>
+    </div>
+  </div>
+
+  {% if race.kind == 'room' %}
+  <div class="invite-bar" id="invite-bar">
+    <div>
+      <span class="invite-label">Party code</span>
+      <span class="invite-code">{{ race.code }}</span>
+    </div>
+    <div class="invite-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ race.code }}">Copy code</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ url_for('race.room', code=race.code, _external=True) }}">Copy invite link</button>
+      <span class="muted small" id="player-count"></span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="race-status" id="race-status">
+    <span class="race-status-text" id="race-status-text">Loading race…</span>
+    <button type="button" class="btn btn-primary" id="start-btn" hidden>Start race</button>
+  </div>
+
+  <div class="race-track" id="race-track" aria-live="off"></div>
+
+  <div class="live-stats">
+    <div class="live-stat">
+      <span class="live-label">Time left</span>
+      <span class="live-value" id="race-time">–</span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Speed</span>
+      <span class="live-value"><span id="race-wpm">0</span><small> WPM</small></span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Accuracy</span>
+      <span class="live-value" id="race-accuracy">100%</span>
+    </div>
+    <div class="live-stat">
+      <span class="live-label">Position</span>
+      <span class="live-value" id="race-position">–</span>
+    </div>
+  </div>
+
+  <div class="typing-box race-box" id="race-box">
+    <div class="text-display" id="race-display" aria-hidden="true"></div>
+    <textarea id="race-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the race text" disabled></textarea>
+    <div class="race-lock" id="race-lock">
+      <span id="race-lock-text">The text appears when the countdown starts.</span>
+    </div>
+    <div class="race-countdown" id="race-countdown" hidden></div>
+  </div>
+  <p class="hint">Fix each mistake with Backspace before you can move on. Pasting is disabled.</p>
+  <p class="race-error" id="race-error" role="alert" hidden></p>
+
+  <section class="card race-results" id="race-results" hidden>
+    <div class="card-head">
+      <h2 id="results-title">Results</h2>
+      <div class="head-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('race.lobby') }}">Back to races</a>
+        <form class="inline-form" method="post" action="{{ url_for('race.rematch', code=race.code) }}" id="rematch-form" hidden>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary btn-sm" type="submit" id="rematch-btn">Rematch</button>
+        </form>
+      </div>
+    </div>
+    <p class="muted small" id="rematch-notice" hidden></p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Place</th>
+            <th>Player</th>
+            <th class="num">WPM</th>
+            <th class="num">Accuracy</th>
+            <th class="num">Time</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="sr-only" id="race-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/race.js') }}"></script>
+{% endblock %}

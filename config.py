@@ -60,6 +60,12 @@ class Config:
     # Lists
     PER_PAGE = 20
 
+    RACE_MAX_PLAYERS = 6
+    RACE_COUNTDOWN_SECONDS = 3
+    RACE_TIME_LIMIT_SECONDS = 180
+    RACE_ROOM_TTL_SECONDS = 6 * 60 * 60
+    AI_DIFFICULTIES = ("easy", "normal", "hard")
+
 
 class TestingConfig(Config):
     TESTING = True
