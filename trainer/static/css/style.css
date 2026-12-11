@@ -1079,21 +1079,6 @@ textarea.input {
   text-align: center;
 }
 
-.demo-box {
-  margin-top: 20px;
-  padding: 14px 16px;
-  background: var(--grey-50);
-  border: 1px dashed var(--grey-300);
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  line-height: 1.9;
-}
-
-.demo-box code {
-  background: var(--white);
-  border: 1px solid var(--line);
-}
-
 .hero {
   display: grid;
   grid-template-columns: 1.05fr 1fr;

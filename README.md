@@ -37,20 +37,12 @@ A Flask web app where students practice typing, take timed tests, and see their 
 > Windows has blocked that port, often because Hyper-V, WSL or Docker reserved it. Use another port, for example `flask run --port 8080`.
 > To see which ports are blocked, run `netsh interface ipv4 show excludedportrange protocol=tcp`.
 
-The SQLite database (`instance/typetrack.sqlite`) is created automatically the first time the app starts. In development it comes with practice texts and demo accounts.
+The SQLite database (`instance/typetrack.sqlite`) is created automatically the first time the app starts. It starts with the 12 practice texts and no accounts.
 
-### Demo accounts (development only)
+### Create the first accounts
 
-Demo accounts are only created when `TYPETRACK_ENV` is not `production` (or when `TYPETRACK_SEED_DEMO=1`).
-
-| Role       | Username                     | Password     |
-|------------|------------------------------|--------------|
-| Instructor | `teacher`                    | `teacher123` |
-| Student    | `alice`, `ben`, `carla`, `dan` | `student123` |
-
-All demo users are in class **CS101**, and the demo students already have about two weeks of results, so the charts and leaderboard have data in them.
-
-To register a new **instructor** in development, enter the invite code `typetrack-dev` on the sign-up page.
+1. **Instructor:** open **Create account**, choose **Instructor**, pick a class code (for example `CS101`) and enter the instructor invite code. On your own computer the code is `typetrack-dev`. On a live site it is whatever you set in `TYPETRACK_INSTRUCTOR_CODE`.
+2. **Students:** they open **Create account**, choose **Student** and enter the class code the instructor gave them.
 
 ### Running in production
 
@@ -58,11 +50,10 @@ Set the environment variables below (see `.env.example`), then start the app wit
 
 | Variable | Purpose |
 |---|---|
-| `TYPETRACK_ENV=production` | Strict mode: `SECRET_KEY` is required, no demo accounts, secure cookies |
+| `TYPETRACK_ENV=production` | Strict mode: `SECRET_KEY` is required, secure cookies |
 | `SECRET_KEY` | Long random string that signs session cookies (the app refuses to start without it) |
 | `TYPETRACK_INSTRUCTOR_CODE` | Invite code instructors must enter to register. Leave unset to disable instructor sign-up |
 | `TYPETRACK_SECURE_COOKIES` | Defaults to on in production. Set to `0` only if you are not serving over HTTPS |
-| `TYPETRACK_SEED_DEMO` | Set to `1` to create the demo accounts anyway |
 | `TYPETRACK_DATABASE` | Path of the SQLite file (default `instance/typetrack.sqlite`) |
 
 ```
@@ -74,11 +65,10 @@ Put it behind an HTTPS reverse proxy. Login throttling is kept in memory, so run
 ### Reset the database
 
 ```
-flask init-db             
-flask init-db --no-demo   
+flask init-db
 ```
 
-The first command rebuilds the database with demo data. The second rebuilds it with only the practice texts and no users.
+This deletes every account, result and race and starts again with only the practice texts. Use it with care.
 
 ---
 
@@ -175,9 +165,9 @@ typing-speed-trainer/
 ├── instance/                  SQLite database (created automatically)
 ├── trainer/
 │   ├── __init__.py            App factory, blueprints, error pages
-│   ├── db.py                  SQLite connection, init-db command, demo data
+│   ├── db.py                  SQLite connection, init-db command
 │   ├── schema.sql             Tables: users, texts, results, char_errors
-│   ├── seed_data.py           Practice texts and demo accounts
+│   ├── seed_data.py           The 12 built-in practice texts
 │   ├── typing_logic.py        WPM, accuracy, per-character comparison
 │   ├── queries.py             All database reads and writes
 │   ├── charts.py              Matplotlib progress and error charts (PNG)
@@ -196,6 +186,7 @@ typing-speed-trainer/
 │       └── js/race.js         Live race screen (track, countdown, typing, results)
 └── tests/
     ├── conftest.py            Test app with a temporary database
+    ├── sample_data.py         Sample teacher, students and results used only by the tests
     ├── test_typing_logic.py   WPM, accuracy and error analysis
     ├── test_auth.py           Registration, login, protected pages
     ├── test_security.py       CSRF, throttling, invite code, passwords, redirects

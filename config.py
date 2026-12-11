@@ -14,7 +14,7 @@ class Config:
     """Settings for TypeTrack.
 
     Set TYPETRACK_ENV=production for a real deployment. Production mode requires
-    SECRET_KEY, does not create demo accounts, disables instructor sign-up unless
+    SECRET_KEY, disables instructor sign-up unless
     TYPETRACK_INSTRUCTOR_CODE is set, and marks the session cookie as Secure.
     """
 
@@ -29,7 +29,6 @@ class Config:
     DATABASE = os.environ.get(
         "TYPETRACK_DATABASE", os.path.join(BASE_DIR, "instance", "typetrack.sqlite")
     )
-    SEED_DEMO = _flag("TYPETRACK_SEED_DEMO", not IS_PRODUCTION)
 
     # Instructors must enter this code when they create an account.
     # Unset in production means instructor sign-up is turned off.
@@ -71,7 +70,6 @@ class TestingConfig(Config):
     TESTING = True
     IS_PRODUCTION = False
     SECRET_KEY = "testing-secret"
-    SEED_DEMO = True
     INSTRUCTOR_INVITE_CODE = "test-invite"
     SESSION_COOKIE_SECURE = False
     WTF_CSRF_ENABLED = False

@@ -79,7 +79,6 @@ def create_app(config_object=Config, overrides=None):
             "MIN_CHARS": app.config["LEADERBOARD_MIN_CHARS"],
             "MIN_PASSWORD_LENGTH": app.config["MIN_PASSWORD_LENGTH"],
             "INSTRUCTOR_SIGNUP": bool(app.config.get("INSTRUCTOR_INVITE_CODE")),
-            "SHOW_DEMO_ACCOUNTS": bool(app.config.get("SEED_DEMO")),
         }
 
     def render_error(error):

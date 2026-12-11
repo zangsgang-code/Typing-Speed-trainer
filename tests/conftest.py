@@ -6,10 +6,19 @@ from config import TestingConfig
 from trainer import create_app
 from trainer.db import get_db
 
+from sample_data import seed_sample_data
+
+
+def make_app(database_path, config=TestingConfig):
+    app = create_app(config, {"DATABASE": str(database_path)})
+    with app.app_context():
+        seed_sample_data(get_db())
+    return app
+
 
 @pytest.fixture
 def app(tmp_path):
-    return create_app(TestingConfig, {"DATABASE": str(tmp_path / "test.sqlite")})
+    return make_app(tmp_path / "test.sqlite")
 
 
 @pytest.fixture

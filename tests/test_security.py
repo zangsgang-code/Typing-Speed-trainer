@@ -3,7 +3,9 @@ import pytest
 from config import TestingConfig
 from trainer import create_app
 
+from conftest import make_app
 from test_auth import _register
+from trainer.db import get_db
 
 
 # ---- CSRF ------------------------------------------------------------------
@@ -14,8 +16,7 @@ def csrf_client(tmp_path):
     class CsrfConfig(TestingConfig):
         WTF_CSRF_ENABLED = True
 
-    app = create_app(CsrfConfig, {"DATABASE": str(tmp_path / "csrf.sqlite")})
-    return app.test_client()
+    return make_app(tmp_path / "csrf.sqlite", CsrfConfig).test_client()
 
 
 def test_post_without_csrf_token_is_rejected(csrf_client):
@@ -150,9 +151,26 @@ def test_production_requires_secret_key(tmp_path):
         create_app(ProdConfig, {"DATABASE": str(tmp_path / "prod.sqlite")})
 
 
-def test_demo_accounts_hidden_when_seed_disabled(tmp_path):
-    class NoDemo(TestingConfig):
-        SEED_DEMO = False
+def test_new_database_has_practice_texts_but_no_accounts(tmp_path):
+    app = create_app(TestingConfig, {"DATABASE": str(tmp_path / "fresh.sqlite")})
+    with app.app_context():
+        db = get_db()
+        assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM results").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM texts").fetchone()[0] == 12
+        assert db.execute("SELECT COUNT(*) FROM texts WHERE created_by IS NOT NULL").fetchone()[0] == 0
 
-    app = create_app(NoDemo, {"DATABASE": str(tmp_path / "nodemo.sqlite")})
-    assert b"Demo accounts" not in app.test_client().get("/auth/login").data
+
+def test_pages_do_not_advertise_demo_accounts(tmp_path):
+    client = create_app(TestingConfig, {"DATABASE": str(tmp_path / "fresh.sqlite")}).test_client()
+    for path in ("/", "/auth/login"):
+        page = client.get(path).data
+        assert b"Demo accounts" not in page
+        assert b"teacher123" not in page
+        assert b"student123" not in page
+
+
+def test_demo_passwords_do_not_work_on_a_new_site(tmp_path):
+    client = create_app(TestingConfig, {"DATABASE": str(tmp_path / "fresh.sqlite")}).test_client()
+    response = client.post("/auth/login", data={"username": "teacher", "password": "teacher123"})
+    assert b"Incorrect username or password" in response.data

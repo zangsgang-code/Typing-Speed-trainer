@@ -17,13 +17,6 @@
       </div>
       <button class="btn btn-primary btn-block" type="submit">Log in</button>
     </form>
-    {% if SHOW_DEMO_ACCOUNTS %}
-    <div class="demo-box">
-      <strong>Demo accounts</strong><br>
-      Instructor: <code>teacher</code> / <code>teacher123</code><br>
-      Student: <code>alice</code> / <code>student123</code>
-    </div>
-    {% endif %}
   </div>
   <p class="auth-foot">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
 </div>

@@ -1,41 +1,3 @@
-DEMO_USERS = [
-    {
-        "username": "teacher",
-        "full_name": "Ms. Rivera",
-        "password": "teacher123",
-        "role": "instructor",
-        "class_code": "CS101",
-    },
-    {
-        "username": "alice",
-        "full_name": "Alice Tan",
-        "password": "student123",
-        "role": "student",
-        "class_code": "CS101",
-    },
-    {
-        "username": "ben",
-        "full_name": "Ben Cruz",
-        "password": "student123",
-        "role": "student",
-        "class_code": "CS101",
-    },
-    {
-        "username": "carla",
-        "full_name": "Carla Lim",
-        "password": "student123",
-        "role": "student",
-        "class_code": "CS101",
-    },
-    {
-        "username": "dan",
-        "full_name": "Dan Reyes",
-        "password": "student123",
-        "role": "student",
-        "class_code": "CS101",
-    },
-]
-
 PRACTICE_TEXTS = [
     {
         "title": "Home Row Basics",
@@ -118,27 +80,3 @@ PRACTICE_TEXTS = [
         "including Dvorak (1936) and Colemak (2006), it remains the global standard today.",
     },
 ]
-
-NEIGHBOR_KEYS = {
-    "e": "wr",
-    "t": "ry",
-    "a": "sq",
-    "o": "ip",
-    "i": "uo",
-    "n": "bm",
-    "s": "ad",
-    "r": "et",
-    "l": "k;",
-    "c": "xv",
-    "d": "sf",
-    "h": "gj",
-    "u": "yi",
-    "m": "n,",
-    "p": "o[",
-    "g": "fh",
-    "y": "tu",
-    ",": "m.",
-    ".": ",/",
-    ";": "l'",
-    " ": "nbv",
-}
