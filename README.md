@@ -41,7 +41,7 @@ The SQLite database (`instance/typetrack.sqlite`) is created automatically the f
 
 ### Create the first accounts
 
-1. **Instructor:** open **Create account**, choose **Instructor**, pick a class code (for example `CS101`) and enter the instructor invite code. On your own computer the code is `typetrack-dev`. On a live site it is whatever you set in `TYPETRACK_INSTRUCTOR_CODE`.
+1. **Instructor:** open **Create account**, choose **Instructor** and pick a new class code (for example `CS101`). Each class code belongs to one instructor, so a code that is already taken is refused.
 2. **Students:** they open **Create account**, choose **Student** and enter the class code the instructor gave them.
 
 ### Running in production
@@ -52,7 +52,6 @@ Set the environment variables below (see `.env.example`), then start the app wit
 |---|---|
 | `TYPETRACK_ENV=production` | Strict mode: `SECRET_KEY` is required, secure cookies |
 | `SECRET_KEY` | Long random string that signs session cookies (the app refuses to start without it) |
-| `TYPETRACK_INSTRUCTOR_CODE` | Invite code instructors must enter to register. Leave unset to disable instructor sign-up |
 | `TYPETRACK_SECURE_COOKIES` | Defaults to on in production. Set to `0` only if you are not serving over HTTPS |
 | `TYPETRACK_DATABASE` | Path of the SQLite file (default `instance/typetrack.sqlite`) |
 
@@ -143,7 +142,7 @@ These checks make casual cheating harder but cannot prove a human typed the text
 - CSRF tokens on every form (Flask-WTF); logout is POST-only.
 - Login throttling: 5 failed attempts lock a username and address out for 5 minutes.
 - Passwords are hashed and must be at least 8 characters. Users can change their own, and instructors can reset a student's.
-- Instructor sign-up needs an invite code, and instructors can only edit or delete their own practice texts.
+- Each class code belongs to the instructor who created it, so nobody can sign up as an instructor for someone else's class. Instructors can only edit or delete their own practice texts.
 - Sessions expire after 12 hours, and cookies are HttpOnly and SameSite=Lax (Secure in production).
 - CSV exports neutralise spreadsheet formulas.
 
@@ -189,7 +188,7 @@ typing-speed-trainer/
     ├── sample_data.py         Sample teacher, students and results used only by the tests
     ├── test_typing_logic.py   WPM, accuracy and error analysis
     ├── test_auth.py           Registration, login, protected pages
-    ├── test_security.py       CSRF, throttling, invite code, passwords, redirects
+    ├── test_security.py       CSRF, throttling, sign-up rules, passwords, redirects
     ├── test_instructor_features.py  Ownership, reset/remove, pagination, CSV
     ├── test_typing_flow.py    Practice, tests, results, leaderboard, instructor
     ├── test_charts.py         Chart rendering and chart permissions
@@ -203,7 +202,7 @@ typing-speed-trainer/
 | URL | Who | Purpose |
 |---|---|---|
 | `/` | Everyone | Landing page |
-| `/auth/register`, `/auth/login` | Everyone | Accounts (students join with a class code, instructors need an invite code) |
+| `/auth/register`, `/auth/login` | Everyone | Accounts (students join with a class code, instructors create a new class code) |
 | `/auth/password` | Logged in | Change your password |
 | `/dashboard` | Students | Summary stats, progress chart, keys to work on |
 | `/practice` | Logged in | Practice texts grouped by level |

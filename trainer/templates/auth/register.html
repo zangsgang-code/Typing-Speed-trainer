@@ -4,7 +4,7 @@
 <div class="auth-wrap wide">
   <div class="card auth-card">
     <h1>Create your account</h1>
-    <p class="muted">Students join an existing class. Instructors create a class code to share.</p>
+    <p class="muted">Students join an existing class. Instructors create a new class code to share.</p>
     <form class="form" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field">
@@ -15,7 +15,7 @@
             <span><strong>Student</strong><small>Practice, take tests and join a leaderboard</small></span>
           </label>
           <label class="choice">
-            <input type="radio" name="role" value="instructor" {{ 'checked' if form.role == 'instructor' }} {{ 'disabled' if not INSTRUCTOR_SIGNUP }}>
+            <input type="radio" name="role" value="instructor" {{ 'checked' if form.role == 'instructor' }}>
             <span><strong>Instructor</strong><small>Manage texts and follow class progress</small></span>
           </label>
         </div>
@@ -33,7 +33,7 @@
         <div class="field">
           <label for="class_code">Class code</label>
           <input type="text" id="class_code" name="class_code" value="{{ form.class_code }}" placeholder="CS101" required>
-          <small>Students: ask your instructor. Instructors: choose one.</small>
+          <small>Students: ask your instructor. Instructors: choose a new code for your class.</small>
         </div>
       </div>
       <div class="field-row">
@@ -47,13 +47,6 @@
           <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
         </div>
       </div>
-      {% if INSTRUCTOR_SIGNUP %}
-      <div class="field">
-        <label for="invite_code">Instructor invite code</label>
-        <input type="password" id="invite_code" name="invite_code" autocomplete="off">
-        <small>Instructors only. Ask the site administrator for the code.</small>
-      </div>
-      {% endif %}
       <button class="btn btn-primary btn-block" type="submit">Create account</button>
     </form>
   </div>

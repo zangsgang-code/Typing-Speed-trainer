@@ -1,5 +1,4 @@
 import functools
-import hmac
 import re
 import threading
 import time
@@ -116,8 +115,7 @@ def register():
         form["class_code"] = form["class_code"].upper()
         password = request.form.get("password", "")
         confirm = request.form.get("confirm", "")
-        invite_code = request.form.get("invite_code", "").strip()
-        error = _validate_registration(form, password, confirm, invite_code)
+        error = _validate_registration(form, password, confirm)
 
         if error is None:
             db = get_db()
@@ -151,7 +149,7 @@ def check_password_rules(password, confirm):
     return None
 
 
-def _validate_registration(form, password, confirm, invite_code):
+def _validate_registration(form, password, confirm):
     if not form["full_name"]:
         return "Please enter your full name."
     if not USERNAME_PATTERN.match(form["username"]):
@@ -163,12 +161,11 @@ def _validate_registration(form, password, confirm, invite_code):
         return "Choose whether you are a student or an instructor."
     if not CLASS_CODE_PATTERN.match(form["class_code"]):
         return "Class codes use 3 to 12 letters, numbers or dashes, for example CS101."
-    if form["role"] == "instructor":
-        expected = current_app.config.get("INSTRUCTOR_INVITE_CODE")
-        if not expected:
-            return "Instructor sign-up is turned off. Ask the site administrator for an account."
-        if not hmac.compare_digest(invite_code.encode(), expected.encode()):
-            return "That instructor invite code is not correct."
+    if form["role"] == "instructor" and queries.class_exists(form["class_code"]):
+        return (
+            f"Class code {form['class_code']} is already used by another instructor. "
+            "Choose a different class code for your class."
+        )
     if form["role"] == "student" and not queries.class_exists(form["class_code"]):
         return (
             f"No instructor has created class {form['class_code']} yet. "

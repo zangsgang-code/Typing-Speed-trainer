@@ -35,7 +35,6 @@ def test_register_instructor_can_create_new_class(client, query):
         full_name="Mr. Lee",
         role="instructor",
         class_code="ENG-7",
-        invite_code="test-invite",
     )
     user = query("SELECT * FROM users WHERE username = 'mrlee'")[0]
     assert user["role"] == "instructor"

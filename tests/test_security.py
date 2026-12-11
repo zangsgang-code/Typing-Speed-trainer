@@ -92,19 +92,24 @@ def test_login_follows_safe_next_url(client):
 # ---- registration rules ----------------------------------------------------
 
 
-def test_instructor_registration_requires_invite_code(client, query):
-    response = _register(
-        client, username="sneaky", role="instructor", class_code="NEW-1", invite_code="wrong"
-    )
-    assert b"invite code is not correct" in response.data
+def test_instructor_can_sign_up_without_an_invite_code(client, query):
+    response = _register(client, username="newteach", role="instructor", class_code="NEW-1")
+    assert b"Welcome to TypeTrack" in response.data
+    user = query("SELECT * FROM users WHERE username = 'newteach'")[0]
+    assert user["role"] == "instructor"
+    assert user["class_code"] == "NEW-1"
+
+
+def test_instructor_cannot_take_over_an_existing_class(client, query):
+    response = _register(client, username="sneaky", role="instructor", class_code="cs101")
+    assert b"already used by another instructor" in response.data
     assert query("SELECT * FROM users WHERE username = 'sneaky'") == []
 
 
-def test_instructor_registration_disabled_without_code(app, client, query):
-    app.config["INSTRUCTOR_INVITE_CODE"] = None
-    response = _register(client, username="nocode", role="instructor", class_code="NEW-2", invite_code="")
-    assert b"Instructor sign-up is turned off" in response.data
-    assert query("SELECT * FROM users WHERE username = 'nocode'") == []
+def test_register_page_has_no_invite_code_field(client):
+    page = client.get("/auth/register").get_data(as_text=True)
+    assert "invite_code" not in page
+    assert "Instructor invite code" not in page
 
 
 def test_register_rejects_short_password(client):

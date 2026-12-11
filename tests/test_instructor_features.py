@@ -18,7 +18,7 @@ def _id(query, username):
 def _second_instructor(client, auth):
     _register(
         client, username="mrlee", full_name="Mr. Lee", role="instructor",
-        class_code="ENG-7", invite_code="test-invite",
+        class_code="ENG-7",
     )
     auth.logout()
 

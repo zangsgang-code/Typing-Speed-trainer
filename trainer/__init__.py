@@ -78,7 +78,6 @@ def create_app(config_object=Config, overrides=None):
             "MIN_ACCURACY": app.config["LEADERBOARD_MIN_ACCURACY"],
             "MIN_CHARS": app.config["LEADERBOARD_MIN_CHARS"],
             "MIN_PASSWORD_LENGTH": app.config["MIN_PASSWORD_LENGTH"],
-            "INSTRUCTOR_SIGNUP": bool(app.config.get("INSTRUCTOR_INVITE_CODE")),
         }
 
     def render_error(error):
