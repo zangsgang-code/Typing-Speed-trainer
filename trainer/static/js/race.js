@@ -97,10 +97,19 @@
         method: method,
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-        body: body ? JSON.stringify(body) : undefined,
+        body: method === "GET" ? undefined : JSON.stringify(body || {}),
       });
-      return await response.json();
+      const data = await response.json();
+      if (data && data.state) {
+        return Object.assign({}, data.state, { error: data.error });
+      }
+      if (!response.ok && data && data.error) {
+        showError(data.error);
+        return null;
+      }
+      return data;
     } catch (problem) {
+      showError("Connection problem. Retrying…");
       return null;
     }
   }
@@ -416,7 +425,7 @@
     window.clearTimeout(sendTimer);
     sendTimer = null;
     lastSent = Date.now();
-    applyState(await call(urls.progress, "POST", { typed: ui.input.value, mistakes: mistakes }));
+    applyState(await call(urls.progress, "PUT", { typed: ui.input.value, mistakes: mistakes }));
   }
 
   function queueSend() {

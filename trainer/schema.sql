@@ -1,3 +1,6 @@
+DROP TABLE IF EXISTS pipeline_rejects;
+DROP TABLE IF EXISTS pipeline_stages;
+DROP TABLE IF EXISTS pipeline_runs;
 DROP TABLE IF EXISTS race_players;
 DROP TABLE IF EXISTS races;
 DROP TABLE IF EXISTS char_errors;
@@ -21,6 +24,9 @@ CREATE TABLE texts (
     level TEXT NOT NULL CHECK (level IN ('beginner', 'intermediate', 'advanced')),
     content TEXT NOT NULL,
     created_by INTEGER REFERENCES users (id) ON DELETE SET NULL,
+    source TEXT NOT NULL DEFAULT 'built-in',
+    attribution TEXT,
+    difficulty REAL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

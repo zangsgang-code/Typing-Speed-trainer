@@ -1,0 +1,52 @@
+{
+  "tests": 9,
+  "engineered_passed": 9,
+  "slop_passed": 1,
+  "rows": [
+    {
+      "test": "accuracy is measured per character",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "empty input does not crash",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "extra characters past the passage are ignored",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "line breaks count as spaces",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "mistakes lower the speed",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "partial text in a timed test is fully accurate",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "reports which characters were missed",
+      "engineered": true,
+      "slop": false
+    },
+    {
+      "test": "wpm counts five characters as a word",
+      "engineered": true,
+      "slop": true
+    },
+    {
+      "test": "zero seconds does not crash",
+      "engineered": true,
+      "slop": false
+    }
+  ]
+}

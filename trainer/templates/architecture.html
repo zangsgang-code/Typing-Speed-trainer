@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TypeTrack · System Architecture</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #fafafa;
+      --panel-2: #f4f4f5;
+      --ink: #18181b;
+      --muted: #71717a;
+      --line: #e4e4e7;
+      --accent: #27272a;
+      --live: #15803d;
+      --live-bg: #dcfce7;
+      --inactive: #a16207;
+      --inactive-bg: #fef3c7;
+      --simulated: #6d28d9;
+      --simulated-bg: #ede9fe;
+      --planned: #475569;
+      --planned-bg: #f1f5f9;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f0f12; --panel: #17171b; --panel-2: #1f1f24; --ink: #f4f4f5; --muted: #a1a1aa; --line: #2e2e35; --accent: #e4e4e7;
+        --live: #4ade80; --live-bg: #14321f; --inactive: #fbbf24; --inactive-bg: #3a2c0b;
+        --simulated: #c4b5fd; --simulated-bg: #2b2148; --planned: #cbd5e1; --planned-bg: #222831;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f0f12; --panel: #17171b; --panel-2: #1f1f24; --ink: #f4f4f5; --muted: #a1a1aa; --line: #2e2e35; --accent: #e4e4e7;
+      --live: #4ade80; --live-bg: #14321f; --inactive: #fbbf24; --inactive-bg: #3a2c0b;
+      --simulated: #c4b5fd; --simulated-bg: #2b2148; --planned: #cbd5e1; --planned-bg: #222831;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+    a { color: inherit; text-underline-offset: 3px; }
+    code { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); padding: 1px 5px; border-radius: 5px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 750; text-decoration: none; }
+    .key { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; font: 600 0.8rem var(--mono); }
+    .key.dark { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--sans); text-decoration: none; cursor: pointer; }
+    .btn:hover { background: var(--panel-2); }
+    h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; letter-spacing: -0.03em; }
+    h2 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.02em; }
+    h3 { margin: 0; font-size: 1rem; }
+    .eyebrow { margin: 0 0 6px; color: var(--muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .summary { max-width: 78ch; color: var(--muted); font-size: 1.02rem; margin: 0 0 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 18px; font-size: 0.88rem; color: var(--muted); }
+    .meta strong { color: var(--ink); }
+    section { margin-top: 40px; }
+    .section-lede { margin: 0 0 18px; color: var(--muted); max-width: 80ch; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .live { color: var(--live); background: var(--live-bg); }
+    .inactive { color: var(--inactive); background: var(--inactive-bg); }
+    .simulated { color: var(--simulated); background: var(--simulated-bg); }
+    .planned { color: var(--planned); background: var(--planned-bg); border: 1px dashed currentColor; }
+    .layers { display: grid; gap: 0; }
+    .layer { display: grid; grid-template-columns: 190px 1fr; gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    .layer-name { display: flex; flex-direction: column; gap: 4px; }
+    .layer-name small { color: var(--muted); font-size: 0.8rem; }
+    .layer-index { font: 700 0.75rem var(--mono); color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+    .card code { font-size: 0.78rem; }
+    .connector { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0; color: var(--muted); font: 600 0.78rem var(--mono); }
+    .connector::before, .connector::after { content: ""; width: 2px; height: 16px; background: var(--line); }
+    .connector span { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+    .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+    .step { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 0.8rem; }
+    .step p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+    .mermaid-box { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); overflow-x: auto; }
+    pre.mermaid { margin: 0; text-align: center; font-family: var(--mono); font-size: 0.8rem; white-space: pre; color: var(--muted); }
+    .stage-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .stage { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 0.84rem; }
+    .stage strong { display: block; margin-bottom: 4px; }
+    .stage p { margin: 0 0 6px; color: var(--muted); }
+    .stage small { color: var(--muted); }
+    .flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .flow { padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    .flow ol { margin: 10px 0 0; padding-left: 20px; }
+    .flow li { margin-bottom: 7px; font-size: 0.9rem; }
+    .flow li code { font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    .notbuilt { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.82rem; }
+    @media (max-width: 860px) {
+      .layer { grid-template-columns: 1fr; gap: 12px; }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .wrap { padding: 20px 16px 48px; }
+      .steps, .stage-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .flows { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <a class="brand" href="{{ '/' if not standalone else (live_url or '#') }}"><span class="key">T</span><span class="key dark">T</span> TypeTrack</a>
+    <div class="toolbar">
+      {% if not standalone %}<a class="btn" href="/">Back to the app</a>{% endif %}
+      <button class="btn" type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
+    </div>
+  </div>
+
+  <header>
+    <p class="eyebrow">System architecture · CS-27</p>
+    <h1>TypeTrack: Typing Speed and Accuracy Trainer</h1>
+    <p class="summary">
+      TypeTrack is a Python Flask web app where students practice typing with texts sorted by level, take timed
+      tests, race classmates or an AI opponent, and see their words per minute, accuracy and most-missed keys.
+      Instructors manage practice texts, follow each student's progress and the class leaderboard, and import
+      new passages through a five-stage processing pipeline. Data lives in SQLite; charts are drawn with
+      Matplotlib; word definitions come from the Free Dictionary API and new passages from the ZenQuotes API.
+    </p>
+    <div class="meta">
+      <span>Live URL: <strong>{% if live_url %}<a href="{{ live_url }}">{{ live_url }}</a>{% else %}set TYPETRACK_PUBLIC_URL{% endif %}</strong></span>
+      {% if repo_url %}<span>Repository: <strong><a href="{{ repo_url }}">{{ repo_url }}</a></strong></span>{% endif %}
+      <span>Stack: <strong>Python 3.11+ · Flask 3 · SQLite · Matplotlib · unittest · waitress on Render</strong></span>
+    </div>
+    <div class="legend" aria-label="Status legend">
+      <span class="status live">Live: built and running</span>
+      <span class="status inactive">Inactive: set up, not switched on</span>
+      <span class="status simulated">Simulated</span>
+      <span class="status planned">Planned</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="layers-title">
+    <h2 id="layers-title">Layered architecture</h2>
+    <p class="section-lede">From the people who use TypeTrack down to the external services it calls. The labels between layers say how each layer talks to the next one.</p>
+    <div class="layers">
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 1</span><h3>Users</h3><small>Three kinds of visitor</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>Student</strong><span class="status live">Live</span></div><p>Practices, takes timed tests, races, reads their history and the class leaderboard.</p></div>
+          <div class="card"><div class="card-top"><strong>Instructor</strong><span class="status live">Live</span></div><p>Owns one class code; follows students, resets passwords, exports CSV, manages texts, runs the pipeline.</p></div>
+          <div class="card"><div class="card-top"><strong>Guest</strong><span class="status live">Live</span></div><p>Sees the landing page, this architecture page and the AI slop comparison; signs up as a student or instructor.</p></div>
+        </div>
+      </div>
+      <div class="connector"><span>HTTPS · browser requests</span></div>
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 2</span><h3>Hosting and delivery</h3><small>Where the app runs</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>Render web service</strong><span class="status live">Live</span></div><p>Free plan. Builds with <code>pip install -r requirements.txt</code>, starts <code>waitress-serve app:app</code>, serves HTTPS. Sleeps after 15 idle minutes.</p></div>
+          <div class="card"><div class="card-top"><strong>GitHub repository</strong><span class="status live">Live</span></div><p>Source of every deploy; feature branches and pull requests.</p></div>
+          <div class="card"><div class="card-top"><strong>GitHub Actions</strong><span class="status live">Live</span></div><p>Runs <code>python -m unittest discover -s tests -v</code> on Python 3.11 and 3.12 for every push.</p></div>
+          <div class="card"><div class="card-top"><strong>Render persistent disk</strong><span class="status inactive">Inactive</span></div><p>Ready through <code>TYPETRACK_DATABASE</code>, but the free plan has no disk, so the sample data is reseeded after each restart.</p></div>
+          <div class="card"><div class="card-top"><strong>Static files</strong><span class="status live">Live</span></div><p>CSS, JavaScript, icons and a bundled copy of Mermaid.js (MIT) for the pipeline diagrams, served by Flask.</p></div>
+        </div>
+      </div>
+      <div class="connector"><span>HTML pages · JSON (fetch) · PNG charts · form POST + CSRF token</span></div>
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 3</span><h3>Frontend</h3><small>Jinja2 templates, CSS, vanilla JavaScript</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>Student pages</strong><span class="status live">Live</span></div><p>Dashboard, Practice, Timed Test, Result, History, Leaderboard, Race lobby and room.</p></div>
+          <div class="card"><div class="card-top"><strong>Instructor pages</strong><span class="status live">Live</span></div><p>My Class, Student detail, Practice Texts editor, Pipeline runner.</p></div>
+          <div class="card"><div class="card-top"><strong>typing.js</strong><span class="status live">Live</span></div><p>Live highlighting, timer from the first keystroke, WPM and accuracy, blocks paste.</p></div>
+          <div class="card"><div class="card-top"><strong>race.js</strong><span class="status live">Live</span></div><p>Polls <code>/api/races/&lt;code&gt;</code> every 0.5–1 s; countdown synced to the server clock; car track.</p></div>
+          <div class="card"><div class="card-top"><strong>dictionary.js · site.js</strong><span class="status live">Live</span></div><p>Word lookups with loading and error states; phone menu; password Show/Hide.</p></div>
+          <div class="card"><div class="card-top"><strong>Design</strong><span class="status live">Live</span></div><p>White and grey design system, responsive down to 320 px, stacked tables and phone-sized charts.</p></div>
+        </div>
+      </div>
+      <div class="connector"><span>Flask routing · Python calls</span></div>
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 4</span><h3>Backend</h3><small>Flask app (Python)</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>App factory</strong><span class="status live">Live</span></div><p><code>trainer/__init__.py</code>: config, CSRF, blueprints, error pages, JSON errors for <code>/api</code>.</p></div>
+          <div class="card"><div class="card-top"><strong>Page blueprints</strong><span class="status live">Live</span></div><p><code>auth</code>, <code>main</code>, <code>stats</code>, <code>instructor</code>, <code>race</code>, <code>pages</code>.</p></div>
+          <div class="card"><div class="card-top"><strong>REST API</strong><span class="status live">Live</span></div><p><code>trainer/api.py</code>: texts, results, stats, leaderboard, races, pipeline runs, dictionary, quotes.</p></div>
+          <div class="card"><div class="card-top"><strong>Typing logic</strong><span class="status live">Live</span></div><p><code>typing_logic.py</code>: WPM, accuracy, per-character errors, server-side timing checks.</p></div>
+          <div class="card"><div class="card-top"><strong>AI race opponents</strong><span class="status simulated">Simulated</span></div><p><code>race_engine.py</code>: Easy, Normal and Hard bots whose position is computed from their WPM and the clock.</p></div>
+          <div class="card"><div class="card-top"><strong>Processing pipeline</strong><span class="status live">Live</span></div><p><code>pipeline/</code>: Acquire, Validate, Clean, Process, Store; also <code>python -m pipeline.run</code>.</p></div>
+          <div class="card"><div class="card-top"><strong>Services and models</strong><span class="status live">Live</span></div><p><code>services/</code> (API clients with cache and timeout), <code>models/</code> (Passage, reports).</p></div>
+          <div class="card"><div class="card-top"><strong>Charts</strong><span class="status live">Live</span></div><p><code>charts.py</code>: Matplotlib PNGs for progress and error analysis, with phone-sized versions.</p></div>
+          <div class="card"><div class="card-top"><strong>Security</strong><span class="status live">Live</span></div><p>Hashed passwords, CSRF tokens, login throttling, one instructor per class code, secure cookies in production.</p></div>
+          <div class="card"><div class="card-top"><strong>WebSocket races</strong><span class="status planned">Planned</span></div><p>Instant race updates instead of polling.</p></div>
+        </div>
+      </div>
+      <div class="connector"><span>sqlite3 · SQL with ? placeholders</span></div>
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 5</span><h3>Data</h3><small>SQLite and files</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>Accounts and texts</strong><span class="status live">Live</span></div><p><code>users</code>, <code>texts</code></p></div>
+          <div class="card"><div class="card-top"><strong>Typing results</strong><span class="status live">Live</span></div><p><code>results</code>, <code>char_errors</code></p></div>
+          <div class="card"><div class="card-top"><strong>Races</strong><span class="status live">Live</span></div><p><code>races</code>, <code>race_players</code></p></div>
+          <div class="card"><div class="card-top"><strong>Pipeline log</strong><span class="status live">Live</span></div><p><code>pipeline_runs</code>, <code>pipeline_stages</code>, <code>pipeline_rejects</code></p></div>
+          <div class="card"><div class="card-top"><strong>Files</strong><span class="status live">Live</span></div><p><code>data/raw/</code> input CSV/JSON; <code>data/processed/</code> run log, last run JSON, rejects CSV.</p></div>
+          <div class="card"><div class="card-top"><strong>Hosted PostgreSQL</strong><span class="status planned">Planned</span></div><p>Would keep data across Render restarts.</p></div>
+        </div>
+      </div>
+      <div class="connector"><span>requests · HTTPS · 5 s timeout · cached</span></div>
+      <div class="layer">
+        <div class="layer-name"><span class="layer-index">LAYER 6</span><h3>External APIs and payments</h3><small>Called only from the server</small></div>
+        <div class="cards">
+          <div class="card"><div class="card-top"><strong>Free Dictionary API</strong><span class="status live">Live</span></div><p><code>api.dictionaryapi.dev</code>, no key. Definitions of words a student mistyped; cached 24 h.</p></div>
+          <div class="card"><div class="card-top"><strong>ZenQuotes API</strong><span class="status live">Live</span></div><p><code>zenquotes.io/api/quotes</code>, no key. Acquire source for new passages; cached 1 h; attribution shown.</p></div>
+          <div class="card"><div class="card-top"><strong>Payments</strong><span class="status planned">Not needed</span></div><p>TypeTrack does not collect money, so no payment provider is connected.</p></div>
+          <div class="card"><div class="card-top"><strong>Email notices</strong><span class="status planned">Planned</span></div><p>Weekly progress emails to students and instructors.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="deploy-title">
+    <h2 id="deploy-title">Build and deployment pipeline</h2>
+    <p class="section-lede">How a change on a laptop reaches the live site.</p>
+    <ol class="steps">
+      <li class="step"><strong>Local development</strong><p>VS Code, virtual environment, <code>python app.py</code>.</p><span class="status live">Live</span></li>
+      <li class="step"><strong>Unit tests</strong><p><code>python -m unittest discover -s tests -v</code></p><span class="status live">Live</span></li>
+      <li class="step"><strong>GitHub</strong><p>Feature branch → pull request → review → merge to main.</p><span class="status live">Live</span></li>
+      <li class="step"><strong>GitHub Actions</strong><p>Runs the tests on Python 3.11 and 3.12.</p><span class="status live">Live</span></li>
+      <li class="step"><strong>Render build</strong><p><code>pip install -r requirements.txt</code>, then <code>waitress-serve --listen=0.0.0.0:$PORT app:app</code>; seeds the sample data if the database is empty.</p><span class="status live">Live</span></li>
+      <li class="step"><strong>Live URL</strong><p>{% if live_url %}<a href="{{ live_url }}">{{ live_url }}</a>{% else %}Render's <code>onrender.com</code> address{% endif %}</p><span class="status live">Live</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Processing pipeline</h2>
+    <p class="section-lede">Each stage is its own class in <code>pipeline/</code>; <code>pipeline/run.py</code> runs them in order and logs records in, records out, rejected rows and run time.</p>
+    <div class="mermaid-box"><pre class="mermaid">{{ mermaid }}</pre></div>
+    <div class="stage-grid">
+      {% for name, what, input, output in descriptions %}
+        <div class="stage"><strong>{{ loop.index }}. {{ name }}</strong><p>{{ what }}</p><small><b>In:</b> {{ input }}<br><b>Out:</b> {{ output }}</small></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section aria-labelledby="flows-title">
+    <h2 id="flows-title">Key runtime flows</h2>
+    <div class="flows">
+      <article class="flow">
+        <h3>A. Taking a timed test</h3>
+        <ol>
+          <li>The student chooses a level and length on <code>/test</code>.</li>
+          <li><code>GET /test/start</code> joins practice texts into a long enough passage and stores a one-time token and the server start time in the signed session.</li>
+          <li><code>typing.js</code> highlights each character and starts the timer on the first keystroke.</li>
+          <li>When time runs out, the form posts the token, typed text and elapsed time to <code>POST /submit</code> (with a CSRF token).</li>
+          <li>The server checks the token, caps the time with its own clock, runs <code>evaluate()</code> and rejects anything over 250 WPM.</li>
+          <li>It inserts the row into <code>results</code> and <code>char_errors</code>, then shows the result page with the score and the error table.</li>
+          <li>Clicking a mistyped word calls <code>GET /api/dictionary/&lt;word&gt;</code>; the service answers from its cache or asks the Free Dictionary API with a 5-second timeout, and shows a friendly message if it fails.</li>
+        </ol>
+      </article>
+      <article class="flow">
+        <h3>B. Racing friends with a party code</h3>
+        <ol>
+          <li>The host creates a room; the server stores a <code>races</code> row with a 6-character code.</li>
+          <li>Friends type the code (or open the invite link) and join; each gets a <code>race_players</code> row.</li>
+          <li><code>race.js</code> polls <code>GET /api/races/&lt;code&gt;</code> for players, positions and status.</li>
+          <li>The host calls <code>POST /api/races/&lt;code&gt;/start</code>; the server sets a start time 3 seconds ahead and every browser counts down against the server clock.</li>
+          <li>While typing, each browser sends <code>PUT /api/races/&lt;code&gt;/players/me</code> about three times a second; the server counts only the correct prefix and ignores impossible speeds.</li>
+          <li>AI opponents (simulated) move according to their WPM; places go to whoever finishes the whole text first.</li>
+          <li>The race ends when every player finishes or after 3 minutes; <strong>Rematch</strong> opens a new room the others can join.</li>
+        </ol>
+      </article>
+      <article class="flow">
+        <h3>C. Importing passages through the pipeline</h3>
+        <ol>
+          <li>An instructor uploads a CSV on <code>/pipeline</code>, imports from ZenQuotes, or sends <code>POST /api/pipeline/runs</code>.</li>
+          <li><strong>Acquire</strong> reads the rows; a missing column or a failed API call stops the run with a clear message.</li>
+          <li><strong>Validate</strong> applies five rule classes and rejects bad rows with a reason.</li>
+          <li><strong>Clean</strong> fixes curly quotes and spacing and drops exact and near duplicates.</li>
+          <li><strong>Process</strong> scores difficulty and fills in missing levels.</li>
+          <li><strong>Store</strong> inserts the new texts; the run, each stage and every rejected row are saved and shown on the Pipeline page.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="data-title">
+    <h2 id="data-title">Data model</h2>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Table</th><th>Holds</th><th>Key links</th></tr></thead>
+        <tbody>
+          <tr><td><code>users</code></td><td>Students and instructors, hashed passwords, class code</td><td>One instructor per class code</td></tr>
+          <tr><td><code>texts</code></td><td>Practice passages with level, source, attribution and difficulty</td><td><code>created_by → users</code></td></tr>
+          <tr><td><code>results</code></td><td>Each practice or test: WPM, raw WPM, accuracy, time, typed text</td><td><code>user_id → users</code>, <code>text_id → texts</code></td></tr>
+          <tr><td><code>char_errors</code></td><td>Expected key, typed key and count for every mistake</td><td><code>result_id → results</code></td></tr>
+          <tr><td><code>races</code></td><td>Room or AI race, code, level, passage, start and end times</td><td><code>host_id → users</code></td></tr>
+          <tr><td><code>race_players</code></td><td>Humans and AI bots in a race, progress, WPM, place data</td><td><code>race_id → races</code>, <code>user_id → users</code></td></tr>
+          <tr><td><code>pipeline_runs</code> / <code>_stages</code> / <code>_rejects</code></td><td>Every pipeline run, the result of each stage, every rejected row with its reason</td><td><code>run_id → pipeline_runs</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="notbuilt-title">
+    <h2 id="notbuilt-title">Legend and what is not built yet</h2>
+    <div class="legend" style="margin-bottom:14px">
+      <span class="status live">Live: built and running</span>
+      <span class="status inactive">Inactive: set up, not switched on</span>
+      <span class="status simulated">Simulated: imitates something real</span>
+      <span class="status planned">Planned: not built yet</span>
+    </div>
+    <div class="notbuilt">
+      <div class="card"><strong>Instant race updates</strong><p>Races use polling (about 2 requests a second per player), which is fine for a class but not for hundreds of racers. WebSockets are planned.</p></div>
+      <div class="card"><strong>Permanent database</strong><p>On Render's free plan the SQLite file resets on restart; the app reseeds sample data automatically. A hosted database or paid disk is planned.</p></div>
+      <div class="card"><strong>Email notices</strong><p>No emails are sent yet.</p></div>
+      <div class="card"><strong>Payments</strong><p>Not needed: TypeTrack does not collect money.</p></div>
+    </div>
+  </section>
+
+  <p class="footer">TypeTrack · ELEC4 Python Case Study CS-27 · This page is served at <code>/architecture</code> and saved as <code>docs/architecture.html</code> by <code>python -m scripts.build_docs</code>.</p>
+</div>
+{% if standalone %}<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>{% else %}<script src="{{ url_for('static', filename='vendor/mermaid.min.js') }}"></script>{% endif %}
+<script>
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById("theme-toggle");
+    var stored = null;
+    try { stored = window.localStorage.getItem("typetrack-arch-theme"); } catch (problem) { stored = null; }
+    function systemDark() { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    function apply(theme) {
+      if (theme) { root.dataset.theme = theme; } else { delete root.dataset.theme; }
+      var dark = theme ? theme === "dark" : systemDark();
+      button.textContent = dark ? "Light mode" : "Dark mode";
+      button.setAttribute("aria-pressed", String(dark));
+    }
+    apply(stored);
+    button.addEventListener("click", function () {
+      var dark = root.dataset.theme ? root.dataset.theme === "dark" : systemDark();
+      var next = dark ? "light" : "dark";
+      try { window.localStorage.setItem("typetrack-arch-theme", next); } catch (problem) { stored = null; }
+      apply(next);
+      window.location.reload();
+    });
+    if (window.mermaid) {
+      var dark = root.dataset.theme ? root.dataset.theme === "dark" : systemDark();
+      window.mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: dark ? "dark" : "neutral" });
+    }
+  })();
+</script>
+</body>
+</html>

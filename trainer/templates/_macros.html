@@ -41,7 +41,7 @@ Practice
         <td class="num strong" data-label="WPM">{{ r.wpm }}</td>
         <td class="num" data-label="Accuracy">{{ r.accuracy }}%</td>
         <td class="num" data-label="Errors">{{ r.error_count }}</td>
-        <td class="num" data-label="Time">{{ r.elapsed_seconds|round|int }}s</td>
+        <td class="num" data-label="Time">{{ r.elapsed_seconds|clock }}</td>
         <td class="num cell-action"><a href="{{ url_for('main.result', result_id=r.id) }}">Details</a></td>
       </tr>
       {% endfor %}

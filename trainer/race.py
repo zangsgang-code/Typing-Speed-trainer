@@ -4,7 +4,6 @@ from flask import (
     current_app,
     flash,
     g,
-    jsonify,
     redirect,
     render_template,
     request,
@@ -106,47 +105,6 @@ def room(code):
         race=race,
         profile=engine.AI_PROFILES.get(race["difficulty"] or ""),
     )
-
-
-@bp.route("/<code>/state")
-@login_required
-def state(code):
-    race = _player_race_or_403(code)
-    return jsonify(engine.build_state(race, g.user["id"]))
-
-
-@bp.route("/<code>/start", methods=["POST"])
-@login_required
-def start(code):
-    race = _player_race_or_403(code)
-    try:
-        race = engine.start_race(race, g.user["id"])
-    except engine.RaceError as error:
-        payload = engine.build_state(race, g.user["id"])
-        payload["error"] = str(error)
-        return jsonify(payload), 400
-    return jsonify(engine.build_state(race, g.user["id"]))
-
-
-@bp.route("/<code>/progress", methods=["POST"])
-@login_required
-def progress(code):
-    race = _player_race_or_403(code)
-    data = request.get_json(silent=True) or {}
-    typed = str(data.get("typed", ""))[:5000]
-    try:
-        mistakes = int(data.get("mistakes", 0))
-    except (TypeError, ValueError):
-        mistakes = 0
-    error = None
-    try:
-        race = engine.record_progress(race, g.user["id"], typed, mistakes)
-    except engine.RaceError as problem:
-        error = str(problem)
-    payload = engine.build_state(race, g.user["id"])
-    if error:
-        payload["error"] = error
-    return jsonify(payload)
 
 
 @bp.route("/<code>/leave", methods=["POST"])

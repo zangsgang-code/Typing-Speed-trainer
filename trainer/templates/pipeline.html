@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Pipeline{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Processing pipeline</p>
+    <h1>How new practice texts get in</h1>
+    <p class="lede">Every passage goes through five stages before students can type it. Bad rows are rejected with a reason, and every run is logged.</p>
+  </div>
+  {% if g.user.role == 'instructor' %}
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('pages.sample_csv') }}">Download sample CSV</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Pipeline diagram</h2>
+    <span class="muted small">Same diagram as the README and docs/pipeline.md</span>
+  </div>
+  <div class="mermaid-wrap">
+    <pre class="mermaid" id="pipeline-diagram">{{ mermaid }}</pre>
+  </div>
+  <ol class="stage-flow" aria-label="Pipeline stages">
+    {% for name, what, input, output in descriptions %}
+      <li class="stage-box">
+        <span class="stage-number">{{ loop.index }}</span>
+        <strong>{{ name }}</strong>
+        <span>{{ what }}</span>
+        <small><b>In:</b> {{ input }}<br><b>Out:</b> {{ output }}</small>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>{% if run %}Run #{{ run.id }}{% else %}Last run{% endif %}</h2>
+    {% if run %}<span class="status-chip status-{{ run.status }}">{{ 'Done' if run.status == 'done' else 'Failed' }}</span>{% endif %}
+  </div>
+  {% if run %}
+    <div class="run-meta">
+      <div><span class="stat-label">Source</span><strong>{{ run.source }}</strong></div>
+      <div><span class="stat-label">Started (UTC)</span><strong>{{ run.started_at }}</strong></div>
+      <div><span class="stat-label">Rows read</span><strong>{{ run.records_in }}</strong></div>
+      <div><span class="stat-label">{{ 'Would add' if run.dry_run else 'Texts added' }}</span><strong>{{ run.records_out }}</strong></div>
+      <div><span class="stat-label">Rejected</span><strong>{{ run.rejected }}</strong></div>
+      <div><span class="stat-label">Run time</span><strong>{{ run.duration_ms|round(1) }} ms</strong></div>
+    </div>
+    {% if run.dry_run %}<p class="muted small">Dry run: every stage ran, but nothing was saved.</p>{% endif %}
+
+    <ol class="stage-results">
+      {% for stage in stages %}
+        <li class="stage-result stage-{{ stage.status }}">
+          <div class="stage-result-head">
+            <span class="stage-number">{{ stage.position }}</span>
+            <strong>{{ stage.name }}</strong>
+            <span class="status-chip status-{{ stage.status }}">{{ stage.status|title }}</span>
+          </div>
+          <dl>
+            <div><dt>In</dt><dd>{{ stage.records_in }}</dd></div>
+            <div><dt>Out</dt><dd>{{ stage.records_out }}</dd></div>
+            <div><dt>Rejected</dt><dd>{{ stage.rejected }}</dd></div>
+            <div><dt>Time</dt><dd>{{ stage.duration_ms|round(1) }} ms</dd></div>
+          </dl>
+          {% if stage.message %}<p class="stage-message">{{ stage.message }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+
+    <h3 class="sub-title">Rejected rows</h3>
+    {% if rejects %}
+      <div class="table-wrap">
+        <table class="table stack">
+          <thead><tr><th>Stage</th><th class="num">Row</th><th>Title</th><th>Reason</th></tr></thead>
+          <tbody>
+            {% for row in rejects %}
+              <tr>
+                <td data-label="Stage">{{ row.stage }}</td>
+                <td class="num" data-label="Row">{{ row.row_number if row.row_number is not none else '–' }}</td>
+                <td data-label="Title">{{ row.title or '(no title)' }}</td>
+                <td class="cell-main reason">{{ row.reason }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No rows were rejected in this run.</p>
+    {% endif %}
+  {% else %}
+    <p class="empty">The pipeline has not run yet.</p>
+  {% endif %}
+</section>
+
+{% if g.user.role == 'instructor' %}
+<section class="card">
+  <div class="card-head"><h2>Run the pipeline</h2></div>
+  <div class="pipeline-actions">
+    <form method="post" action="{{ url_for('pages.run_pipeline_page') }}" class="pipeline-action">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="sample">
+      <h3>Sample CSV</h3>
+      <p class="muted small">Runs <code>data/raw/passages.csv</code> (28 rows, 6 of them bad on purpose).</p>
+      <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Dry run (save nothing)</label>
+      <button class="btn btn-primary btn-block" type="submit">Run sample CSV</button>
+    </form>
+    <form method="post" action="{{ url_for('pages.run_pipeline_page') }}" class="pipeline-action" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="upload">
+      <h3>Upload a CSV</h3>
+      <p class="muted small">Columns: <code>title</code>, <code>level</code>, <code>content</code> (and optional <code>attribution</code>). Up to 1 MB.</p>
+      <label class="sr-only" for="csv_file">CSV file</label>
+      <input class="file-input" type="file" id="csv_file" name="csv_file" accept=".csv,text/csv" required>
+      <label class="check"><input type="checkbox" name="dry_run" value="1"> Dry run (save nothing)</label>
+      <button class="btn btn-primary btn-block" type="submit">Upload and run</button>
+    </form>
+    <form method="post" action="{{ url_for('pages.run_pipeline_page') }}" class="pipeline-action">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="quotes">
+      <h3>ZenQuotes API</h3>
+      <p class="muted small">Fetches up to 20 quotes and turns the new ones into practice texts. If the API is down, the run is logged as failed and nothing breaks.</p>
+      <label class="check"><input type="checkbox" name="dry_run" value="1"> Dry run (save nothing)</label>
+      <button class="btn btn-primary btn-block" type="submit">Import quotes</button>
+      <p class="attribution">Inspirational quotes provided by <a href="{{ attribution_url }}" target="_blank" rel="noopener">ZenQuotes API</a></p>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>Recent runs</h2><a href="{{ url_for('api.list_pipeline_runs') }}">View as JSON →</a></div>
+  {% if runs %}
+    <div class="table-wrap">
+      <table class="table stack">
+        <thead><tr><th>Run</th><th>Source</th><th>Status</th><th class="num">Read</th><th class="num">Added</th><th class="num">Rejected</th><th class="num">Time</th><th>Started (UTC)</th><th></th></tr></thead>
+        <tbody>
+          {% for r in runs %}
+            <tr class="{{ 'is-me' if run and r.id == run.id }}">
+              <td class="cell-main strong">#{{ r.id }}{% if r.dry_run %} <span class="tag">Dry run</span>{% endif %}</td>
+              <td data-label="Source">{{ r.source }}</td>
+              <td data-label="Status"><span class="status-chip status-{{ r.status }}">{{ r.status|title }}</span></td>
+              <td class="num" data-label="Read">{{ r.records_in }}</td>
+              <td class="num" data-label="Added">{{ r.records_out }}</td>
+              <td class="num" data-label="Rejected">{{ r.rejected }}</td>
+              <td class="num" data-label="Time">{{ r.duration_ms|round|int }} ms</td>
+              <td data-label="Started (UTC)">{{ r.started_at[:16] }}</td>
+              <td class="num cell-action"><a href="{{ url_for('pages.pipeline', run=r.id) }}">Details</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No runs yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/mermaid.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/diagram.js') }}"></script>
+{% endblock %}

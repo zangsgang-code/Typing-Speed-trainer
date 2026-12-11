@@ -8,3 +8,9 @@ instance/
 htmlcov/
 .venv-1/
 .env
+
+# Pipeline outputs are recreated on every run
+data/processed/*
+!data/processed/.gitkeep
+.env.*
+!.env.example

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TypeMaster Pro</title>
+<style>
+body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: white; }
+.navbar { display: flex; justify-content: space-between; padding: 20px 60px; width: 1200px; }
+.navbar a { color: white; margin-left: 30px; text-decoration: none; }
+.hero { text-align: center; padding: 60px 20px 30px; }
+.hero h1 { font-size: 56px; margin: 0; }
+.hero p { font-size: 20px; opacity: 0.9; }
+.stats { display: flex; justify-content: center; gap: 40px; margin: 30px 0; }
+.stat { background: rgba(255,255,255,0.15); padding: 25px 40px; border-radius: 20px; width: 200px; text-align: center; }
+.stat h2 { margin: 0; font-size: 36px; }
+.container { width: 900px; margin: 0 auto; background: rgba(255,255,255,0.1); padding: 40px; border-radius: 25px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.text-display { font-size: 24px; line-height: 1.6; color: #e0e0ff; margin-bottom: 20px; }
+textarea { width: 100%; height: 120px; font-size: 20px; border-radius: 15px; border: none; padding: 15px; }
+.btn { background: linear-gradient(90deg, #ff6b6b, #feca57); border: none; color: white; padding: 18px 50px; font-size: 20px; border-radius: 50px; cursor: pointer; margin: 10px; }
+.result { font-size: 28px; margin-top: 20px; }
+.features { display: flex; justify-content: center; gap: 30px; margin: 50px 0; }
+.feature { width: 250px; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="navbar">
+  <h2>⚡ TypeMaster Pro</h2>
+  <div><a href="#">Home</a><a href="#">Leaderboard</a><a href="#">Pricing</a><a href="#">Login</a></div>
+</div>
+<div class="hero">
+  <h1>🚀 Supercharge Your Typing!</h1>
+  <p>The world's most advanced AI-powered typing platform</p>
+</div>
+<div class="stats">
+  <div class="stat"><h2>10,000+</h2><p>Happy Users</p></div>
+  <div class="stat"><h2>150 WPM</h2><p>Top Speed</p></div>
+  <div class="stat"><h2>99.9%</h2><p>Accuracy</p></div>
+</div>
+<div class="container">
+  <div class="text-display" id="text">The quick brown fox jumps over the lazy dog</div>
+  <textarea id="input" placeholder="Start typing here..."></textarea>
+  <br>
+  <button class="btn" onclick="start()">Start Test</button>
+  <button class="btn" onclick="finish()">Submit</button>
+  <button class="btn">View Leaderboard</button>
+  <div class="result" id="result"></div>
+</div>
+<div class="features">
+  <div class="feature"><h3>🎯 Precision</h3><p>Track every keystroke with our advanced algorithm</p></div>
+  <div class="feature"><h3>📈 Analytics</h3><p>Beautiful insights into your progress</p></div>
+  <div class="feature"><h3>🏆 Compete</h3><p>Challenge friends around the world</p></div>
+</div>
+<script>
+var startTime;
+function start() { startTime = new Date(); }
+function finish() {
+  var time = (new Date() - startTime) / 1000;
+  var words = document.getElementById("input").value.split(" ").length;
+  var wpm = Math.round(words / (time / 60));
+  document.getElementById("result").innerHTML = "🎉 Your WPM: " + wpm + "!";
+  fetch("/submit", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ wpm: wpm, accuracy: 100, name: "Guest" }) });
+}
+</script>
+</body>
+</html>

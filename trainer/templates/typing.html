@@ -11,6 +11,9 @@
       {% if attempt.duration %}<span class="pill">{{ attempt.duration }}s</span>{% endif %}
     </div>
     <h1>{{ heading }}</h1>
+    {% if text and text.source == 'zenquotes' %}
+      <p class="attribution">Quote by {{ text.attribution }} · Inspirational quotes provided by <a href="https://zenquotes.io/" target="_blank" rel="noopener">ZenQuotes API</a></p>
+    {% endif %}
   </div>
 
   <div class="live-stats">

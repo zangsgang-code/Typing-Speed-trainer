@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: typetrack
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT app:app
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TYPETRACK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TYPETRACK_SECURE_COOKIES
+        value: "1"
+      - key: TYPETRACK_SEED_SAMPLE
+        value: "1"
+      - key: TYPETRACK_API_TIMEOUT
+        value: "5"
+      - key: TYPETRACK_PUBLIC_URL
+        sync: false
+      - key: TYPETRACK_REPO_URL
+        sync: false

@@ -1,0 +1,275 @@
+test_dictionary_failures (test_api.ExternalApiEndpointTests.test_dictionary_failures) ... ok
+test_dictionary_needs_login (test_api.ExternalApiEndpointTests.test_dictionary_needs_login) ... ok
+test_dictionary_success (test_api.ExternalApiEndpointTests.test_dictionary_success) ... ok
+test_quotes (test_api.ExternalApiEndpointTests.test_quotes) ... ok
+test_quotes_failure_is_logged_as_a_failed_run (test_api.PipelineApiTests.test_quotes_failure_is_logged_as_a_failed_run) ... ok
+test_quotes_source_uses_the_mocked_service (test_api.PipelineApiTests.test_quotes_source_uses_the_mocked_service) ... ok
+test_run_rows_and_read_the_log (test_api.PipelineApiTests.test_run_rows_and_read_the_log) ... ok
+test_sample_dry_run (test_api.PipelineApiTests.test_sample_dry_run) ... ok
+test_validation_and_roles (test_api.PipelineApiTests.test_validation_and_roles) ... ok
+test_create_join_progress_and_leave (test_api.RaceApiTests.test_create_join_progress_and_leave) ... ok
+test_create_validation (test_api.RaceApiTests.test_create_validation) ... ok
+test_instructor_can_read_a_students_results (test_api.ResultAndStatsApiTests.test_instructor_can_read_a_students_results) ... ok
+test_student_sees_only_their_results (test_api.ResultAndStatsApiTests.test_student_sees_only_their_results) ... ok
+test_summary_errors_and_leaderboard (test_api.ResultAndStatsApiTests.test_summary_errors_and_leaderboard) ... ok
+test_bad_login (test_api.SessionApiTests.test_bad_login) ... ok
+test_login_is_throttled (test_api.SessionApiTests.test_login_is_throttled) ... ok
+test_login_me_logout (test_api.SessionApiTests.test_login_me_logout) ... ok
+test_post_needs_a_json_body (test_api.SessionApiTests.test_post_needs_a_json_body) ... ok
+test_server_error_is_json (test_api.SessionApiTests.test_server_error_is_json) ... ok
+test_unknown_endpoint_and_method (test_api.SessionApiTests.test_unknown_endpoint_and_method) ... ok
+test_create_update_delete (test_api.TextApiTests.test_create_update_delete) ... ok
+test_create_validation (test_api.TextApiTests.test_create_validation) ... ok
+test_duplicate_title_conflicts (test_api.TextApiTests.test_duplicate_title_conflicts) ... ok
+test_instructors_cannot_change_each_others_texts (test_api.TextApiTests.test_instructors_cannot_change_each_others_texts) ... ok
+test_list_and_get_texts (test_api.TextApiTests.test_list_and_get_texts) ... ok
+test_students_cannot_change_texts (test_api.TextApiTests.test_students_cannot_change_texts) ... ok
+test_texts_need_login (test_api.TextApiTests.test_texts_need_login) ... ok
+test_login_and_logout (test_auth.AuthTests.test_login_and_logout) ... ok
+test_login_with_wrong_password (test_auth.AuthTests.test_login_with_wrong_password) ... ok
+test_protected_pages_require_login (test_auth.AuthTests.test_protected_pages_require_login) ... ok
+test_register_instructor_can_create_new_class (test_auth.AuthTests.test_register_instructor_can_create_new_class) ... ok
+test_register_rejects_duplicate_username (test_auth.AuthTests.test_register_rejects_duplicate_username) ... ok
+test_register_rejects_mismatched_passwords (test_auth.AuthTests.test_register_rejects_mismatched_passwords) ... ok
+test_register_student_with_existing_class (test_auth.AuthTests.test_register_student_with_existing_class) ... ok
+test_register_student_with_unknown_class_fails (test_auth.AuthTests.test_register_student_with_unknown_class_fails) ... ok
+test_chart_endpoints_respect_permissions (test_charts.ChartTests.test_chart_endpoints_respect_permissions) ... ok
+test_chart_label_names_special_keys (test_charts.ChartTests.test_chart_label_names_special_keys) ... ok
+test_error_chart_renders_empty_and_filled_data (test_charts.ChartTests.test_error_chart_renders_empty_and_filled_data) ... ok
+test_progress_chart_renders_empty_and_filled_data (test_charts.ChartTests.test_progress_chart_renders_empty_and_filled_data) ... ok
+test_small_charts_for_phones (test_charts.ChartTests.test_small_charts_for_phones) ... ok
+test_every_page_links_the_tab_icon (test_icons.IconTests.test_every_page_links_the_tab_icon) ... ok
+test_icon_files_are_served (test_icons.IconTests.test_icon_files_are_served) ... /home/claude/typetrack/tests/test_icons.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/favicon.ico'>
+  response = client.get(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_icons.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/favicon.svg'>
+  response = client.get(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_icons.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/apple-touch-icon.png'>
+  response = client.get(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_icons.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/icon-192.png'>
+  response = client.get(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/icon-512.png'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_csv_export_blocks_formula_injection (test_instructor_features.InstructorFeatureTests.test_csv_export_blocks_formula_injection) ... ok
+test_history_is_paginated (test_instructor_features.InstructorFeatureTests.test_history_is_paginated) ... ok
+test_instructor_can_export_class_results (test_instructor_features.InstructorFeatureTests.test_instructor_can_export_class_results) ... ok
+test_instructor_can_manage_system_texts (test_instructor_features.InstructorFeatureTests.test_instructor_can_manage_system_texts) ... ok
+test_instructor_can_remove_student_and_results (test_instructor_features.InstructorFeatureTests.test_instructor_can_remove_student_and_results) ... ok
+test_instructor_can_reset_student_password (test_instructor_features.InstructorFeatureTests.test_instructor_can_reset_student_password) ... ok
+test_instructor_cannot_edit_or_delete_another_instructors_text (test_instructor_features.InstructorFeatureTests.test_instructor_cannot_edit_or_delete_another_instructors_text) ... ok
+test_instructor_cannot_manage_students_in_other_classes (test_instructor_features.InstructorFeatureTests.test_instructor_cannot_manage_students_in_other_classes) ... ok
+test_page_number_is_clamped (test_instructor_features.InstructorFeatureTests.test_page_number_is_clamped) ... ok
+test_reset_password_enforces_minimum_length (test_instructor_features.InstructorFeatureTests.test_reset_password_enforces_minimum_length) ... ok
+test_retry_falls_back_when_text_was_deleted (test_instructor_features.InstructorFeatureTests.test_retry_falls_back_when_text_was_deleted) ... ok
+test_short_tests_do_not_reach_the_leaderboard (test_instructor_features.InstructorFeatureTests.test_short_tests_do_not_reach_the_leaderboard) ... ok
+test_student_cannot_export_csv (test_instructor_features.InstructorFeatureTests.test_student_cannot_export_csv) ... ok
+test_student_cannot_remove_students (test_instructor_features.InstructorFeatureTests.test_student_cannot_remove_students) ... ok
+test_student_detail_is_paginated (test_instructor_features.InstructorFeatureTests.test_student_detail_is_paginated) ... ok
+test_text_list_hides_actions_for_other_authors (test_instructor_features.InstructorFeatureTests.test_text_list_hides_actions_for_other_authors) ... ok
+test_constructor_sets_attributes (test_models.PassageTests.test_constructor_sets_attributes) ... ok
+test_content_is_private (test_models.PassageTests.test_content_is_private) ... ok
+test_content_must_be_text (test_models.PassageTests.test_content_must_be_text) ... ok
+test_difficulty_formula (test_models.PassageTests.test_difficulty_formula) ... ok
+test_fingerprint_ignores_case_and_punctuation (test_models.PassageTests.test_fingerprint_ignores_case_and_punctuation) ... ok
+test_replace_content_checks_the_value (test_models.PassageTests.test_replace_content_checks_the_value) ... ok
+test_statistics_of_blank_text_are_zero (test_models.PassageTests.test_statistics_of_blank_text_are_zero) ... ok
+test_suggested_level_boundaries (test_models.PassageTests.test_suggested_level_boundaries) ... ok
+test_suggested_level_computes_difficulty_when_needed (test_models.PassageTests.test_suggested_level_computes_difficulty_when_needed) ... ok
+test_text_statistics (test_models.PassageTests.test_text_statistics) ... ok
+test_to_record_and_repr (test_models.PassageTests.test_to_record_and_repr) ... ok
+test_empty_report (test_models.PipelineReportTests.test_empty_report) ... ok
+test_failed_store_means_nothing_was_saved (test_models.PipelineReportTests.test_failed_store_means_nothing_was_saved) ... ok
+test_totals (test_models.PipelineReportTests.test_totals) ... ok
+test_write_json (test_models.PipelineReportTests.test_write_json) ... ok
+test_base_source_must_be_overridden (test_pipeline.AcquireStageTests.test_base_source_must_be_overridden) ... ok
+test_header_only_file_is_empty (test_pipeline.AcquireStageTests.test_header_only_file_is_empty) ... ok
+test_json_source_reads_a_list (test_pipeline.AcquireStageTests.test_json_source_reads_a_list) ... ok
+test_json_source_rejects_bad_json_and_non_lists (test_pipeline.AcquireStageTests.test_json_source_rejects_bad_json_and_non_lists) ... ok
+test_missing_column_raises_acquire_error (test_pipeline.AcquireStageTests.test_missing_column_raises_acquire_error) ... ok
+test_missing_file_raises_acquire_error (test_pipeline.AcquireStageTests.test_missing_file_raises_acquire_error) ... ok
+test_reads_rows_from_csv_text (test_pipeline.AcquireStageTests.test_reads_rows_from_csv_text) ... ok
+test_sources_describe_themselves (test_pipeline.AcquireStageTests.test_sources_describe_themselves) ... ok
+test_sources_need_input (test_pipeline.AcquireStageTests.test_sources_need_input) ... ok
+test_zenquotes_failure_becomes_acquire_error (test_pipeline.AcquireStageTests.test_zenquotes_failure_becomes_acquire_error) ... ok
+test_zenquotes_source_turns_quotes_into_rows (test_pipeline.AcquireStageTests.test_zenquotes_source_turns_quotes_into_rows) ... ok
+test_different_text_is_kept (test_pipeline.CleanStageTests.test_different_text_is_kept) ... ok
+test_duplicate_error_message (test_pipeline.CleanStageTests.test_duplicate_error_message) ... ok
+test_edit_distance_handles_long_passages (test_pipeline.CleanStageTests.test_edit_distance_handles_long_passages) ... ok
+test_exact_duplicate_in_the_same_batch_is_rejected (test_pipeline.CleanStageTests.test_exact_duplicate_in_the_same_batch_is_rejected) ... ok
+test_helpers (test_pipeline.CleanStageTests.test_helpers) ... ok
+test_near_duplicate_of_an_existing_text_is_rejected (test_pipeline.CleanStageTests.test_near_duplicate_of_an_existing_text_is_rejected) ... ok
+test_recursive_edit_distance (test_pipeline.CleanStageTests.test_recursive_edit_distance) ... ok
+test_text_and_title_are_tidied (test_pipeline.CleanStageTests.test_text_and_title_are_tidied) ... ok
+test_threshold_boundary (test_pipeline.CleanStageTests.test_threshold_boundary) ... ok
+test_blank_level_is_filled_from_difficulty (test_pipeline.ProcessStageTests.test_blank_level_is_filled_from_difficulty) ... ok
+test_difficulty_is_clamped_between_0_and_100 (test_pipeline.ProcessStageTests.test_difficulty_is_clamped_between_0_and_100) ... ok
+test_empty_input (test_pipeline.ProcessStageTests.test_empty_input) ... ok
+test_given_level_is_kept (test_pipeline.ProcessStageTests.test_given_level_is_kept) ... ok
+test_command_line_dry_run (test_pipeline.RunPipelineTests.test_command_line_dry_run) ... ok
+test_dry_run_reports_but_does_not_save (test_pipeline.RunPipelineTests.test_dry_run_reports_but_does_not_save) ... ok
+test_failure_skips_the_remaining_stages (test_pipeline.RunPipelineTests.test_failure_skips_the_remaining_stages) ... ok
+test_make_source (test_pipeline.RunPipelineTests.test_make_source) ... ok
+test_output_files_are_written (test_pipeline.RunPipelineTests.test_output_files_are_written) ... ok
+test_sample_csv_runs_end_to_end (test_pipeline.RunPipelineTests.test_sample_csv_runs_end_to_end) ... ok
+test_second_run_rejects_everything_as_duplicates (test_pipeline.RunPipelineTests.test_second_run_rejects_everything_as_duplicates) ... ok
+test_every_stage_overrides_run_and_inherits_execute (test_pipeline.StageBaseClassTests.test_every_stage_overrides_run_and_inherits_execute) ... ok
+test_failed_stage_reports_failure_and_reraises (test_pipeline.StageBaseClassTests.test_failed_stage_reports_failure_and_reraises) ... ok
+test_pipeline_error_is_the_base_of_every_pipeline_exception (test_pipeline.StageBaseClassTests.test_pipeline_error_is_the_base_of_every_pipeline_exception) ... ok
+test_run_must_be_overridden (test_pipeline.StageBaseClassTests.test_run_must_be_overridden) ... ok
+test_to_dict_includes_rejected_count (test_pipeline.StageReportTests.test_to_dict_includes_rejected_count) ... ok
+test_database_error_becomes_store_error (test_pipeline.StoreStageTests.test_database_error_becomes_store_error) ... ok
+test_dry_run_saves_nothing (test_pipeline.StoreStageTests.test_dry_run_saves_nothing) ... ok
+test_empty_batch_is_fine (test_pipeline.StoreStageTests.test_empty_batch_is_fine) ... ok
+test_missing_database_raises_store_error (test_pipeline.StoreStageTests.test_missing_database_raises_store_error) ... ok
+test_passages_are_saved (test_pipeline.StoreStageTests.test_passages_are_saved) ... ok
+test_bad_rows_are_rejected_with_reasons (test_pipeline.ValidateStageTests.test_bad_rows_are_rejected_with_reasons) ... ok
+test_blank_level_is_allowed (test_pipeline.ValidateStageTests.test_blank_level_is_allowed) ... ok
+test_curly_quotes_are_allowed_because_clean_fixes_them (test_pipeline.ValidateStageTests.test_curly_quotes_are_allowed_because_clean_fixes_them) ... ok
+test_custom_rule_list (test_pipeline.ValidateStageTests.test_custom_rule_list) ... ok
+test_empty_list_gives_empty_output (test_pipeline.ValidateStageTests.test_empty_list_gives_empty_output) ... ok
+test_good_row_becomes_a_passage (test_pipeline.ValidateStageTests.test_good_row_becomes_a_passage) ... ok
+test_length_limits_are_inclusive (test_pipeline.ValidateStageTests.test_length_limits_are_inclusive) ... ok
+test_rules_share_one_interface (test_pipeline.ValidateStageTests.test_rules_share_one_interface) ... ok
+test_stage_needs_a_list (test_pipeline.ValidateStageTests.test_stage_needs_a_list) ... ok
+test_validation_error_keeps_its_details (test_pipeline.ValidateStageTests.test_validation_error_keeps_its_details) ... ok
+test_ai_bot_finishes_and_takes_a_place (test_race.RaceTests.test_ai_bot_finishes_and_takes_a_place) ... ok
+test_ai_race_for_each_difficulty (test_race.RaceTests.test_ai_race_for_each_difficulty) ... ok
+test_ai_race_rejects_bad_difficulty (test_race.RaceTests.test_ai_race_rejects_bad_difficulty) ... ok
+test_cannot_join_ai_race_or_started_room (test_race.RaceTests.test_cannot_join_ai_race_or_started_room) ... ok
+test_create_room_and_join_with_code (test_race.RaceTests.test_create_room_and_join_with_code) ... ok
+test_existing_database_gets_race_tables (test_race.RaceTests.test_existing_database_gets_race_tables) ... ok
+test_full_race_with_places (test_race.RaceTests.test_full_race_with_places) ... <string>:2: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f337a9071f0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_join_with_unknown_or_short_code (test_race.RaceTests.test_join_with_unknown_or_short_code) ... /root/.local/lib/python3.13/site-packages/jinja2/nodes.py:147: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f337a9072e0>
+  def iter_fields(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_leaving_hands_host_to_next_player_and_empty_rooms_close (test_race.RaceTests.test_leaving_hands_host_to_next_player_and_empty_rooms_close) ... ok
+test_lobby_lists_recent_races (test_race.RaceTests.test_lobby_lists_recent_races) ... ok
+test_non_players_see_a_join_page_but_not_the_state (test_race.RaceTests.test_non_players_see_a_join_page_but_not_the_state) ... ok
+test_only_host_can_start (test_race.RaceTests.test_only_host_can_start) ... ok
+test_progress_counts_only_the_correct_prefix (test_race.RaceTests.test_progress_counts_only_the_correct_prefix) ... ok
+test_progress_is_ignored_during_countdown (test_race.RaceTests.test_progress_is_ignored_during_countdown) ... ok
+test_race_pages_require_login (test_race.RaceTests.test_race_pages_require_login) ... ok
+test_rematch_puts_players_in_the_same_new_room (test_race.RaceTests.test_rematch_puts_players_in_the_same_new_room) ... ok
+test_removing_a_student_removes_their_race_entries (test_race.RaceTests.test_removing_a_student_removes_their_race_entries) ... ok
+test_room_is_limited_to_max_players (test_race.RaceTests.test_room_is_limited_to_max_players) ... ok
+test_room_page_shows_invite_code (test_race.RaceTests.test_room_page_shows_invite_code) ... ok
+test_text_is_revealed_when_countdown_starts (test_race.RaceTests.test_text_is_revealed_when_countdown_starts) ... ok
+test_time_limit_ends_the_race (test_race.RaceTests.test_time_limit_ends_the_race) ... ok
+test_unrealistic_progress_is_rejected (test_race.RaceTests.test_unrealistic_progress_is_rejected) ... ok
+test_change_password (test_security.SecurityTests.test_change_password) ... ok
+test_change_password_needs_current_password (test_security.SecurityTests.test_change_password_needs_current_password) ... ok
+test_change_password_requires_login (test_security.SecurityTests.test_change_password_requires_login) ... ok
+test_demo_passwords_do_not_work_on_a_new_site (test_security.SecurityTests.test_demo_passwords_do_not_work_on_a_new_site) ... ok
+test_instructor_can_sign_up_without_an_invite_code (test_security.SecurityTests.test_instructor_can_sign_up_without_an_invite_code) ... ok
+test_instructor_cannot_take_over_an_existing_class (test_security.SecurityTests.test_instructor_cannot_take_over_an_existing_class) ... ok
+test_lockout_expires (test_security.SecurityTests.test_lockout_expires) ... ok
+test_login_follows_safe_next_url (test_security.SecurityTests.test_login_follows_safe_next_url) ... ok
+test_login_ignores_unsafe_next_url (test_security.SecurityTests.test_login_ignores_unsafe_next_url) ... ok
+test_login_is_locked_after_repeated_failures (test_security.SecurityTests.test_login_is_locked_after_repeated_failures) ... ok
+test_logout_requires_post (test_security.SecurityTests.test_logout_requires_post) ... ok
+test_new_database_has_practice_texts_but_no_accounts (test_security.SecurityTests.test_new_database_has_practice_texts_but_no_accounts) ... ok
+test_pages_do_not_advertise_demo_accounts (test_security.SecurityTests.test_pages_do_not_advertise_demo_accounts) ... ok
+test_post_with_csrf_token_is_accepted (test_security.SecurityTests.test_post_with_csrf_token_is_accepted) ... ok
+test_post_without_csrf_token_is_rejected (test_security.SecurityTests.test_post_without_csrf_token_is_rejected) ... ok
+test_production_requires_secret_key (test_security.SecurityTests.test_production_requires_secret_key) ... ok
+test_register_page_has_no_invite_code_field (test_security.SecurityTests.test_register_page_has_no_invite_code_field) ... ok
+test_register_rejects_short_password (test_security.SecurityTests.test_register_rejects_short_password) ... ok
+test_successful_login_resets_failures (test_security.SecurityTests.test_successful_login_resets_failures) ... ok
+test_architecture_is_public_and_complete (test_seed_and_pages.ArchitectureAndComparePageTests.test_architecture_is_public_and_complete) ... ok
+test_compare_page (test_seed_and_pages.ArchitectureAndComparePageTests.test_compare_page) ... /home/claude/typetrack/tests/test_seed_and_pages.py:217: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/compare/before-desktop.png'>
+  self.assertEqual(self.client.get(f"/static/compare/{name}").status_code, 200)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_seed_and_pages.py:217: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/compare/before-phone.png'>
+  self.assertEqual(self.client.get(f"/static/compare/{name}").status_code, 200)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_seed_and_pages.py:217: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/compare/after-desktop.png'>
+  self.assertEqual(self.client.get(f"/static/compare/{name}").status_code, 200)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/typetrack/tests/test_seed_and_pages.py:217: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/trainer/static/compare/after-phone.png'>
+  self.assertEqual(self.client.get(f"/static/compare/{name}").status_code, 200)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_docs_copies_match_the_code (test_seed_and_pages.ArchitectureAndComparePageTests.test_docs_copies_match_the_code) ... ok
+test_readme_shows_the_same_pipeline (test_seed_and_pages.ArchitectureAndComparePageTests.test_readme_shows_the_same_pipeline) ... ok
+test_empty_database_is_seeded_on_start (test_seed_and_pages.AutoSeedTests.test_empty_database_is_seeded_on_start) ... ok
+test_old_database_is_migrated (test_seed_and_pages.AutoSeedTests.test_old_database_is_migrated) ... ok
+test_seeding_can_be_turned_off (test_seed_and_pages.AutoSeedTests.test_seeding_can_be_turned_off) ... ok
+test_bad_upload (test_seed_and_pages.PipelinePageTests.test_bad_upload) ... ok
+test_instructor_runs_the_sample_and_sees_every_stage (test_seed_and_pages.PipelinePageTests.test_instructor_runs_the_sample_and_sees_every_stage) ... ok
+test_page_before_any_run (test_seed_and_pages.PipelinePageTests.test_page_before_any_run) ... ok
+test_page_needs_login (test_seed_and_pages.PipelinePageTests.test_page_needs_login) ... ok
+test_sample_csv_download (test_seed_and_pages.PipelinePageTests.test_sample_csv_download) ... /usr/local/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.BufferedReader name='/home/claude/typetrack/data/raw/passages.csv'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_students_cannot_run_it (test_seed_and_pages.PipelinePageTests.test_students_cannot_run_it) ... ok
+test_upload_and_dry_run (test_seed_and_pages.PipelinePageTests.test_upload_and_dry_run) ... ok
+test_result_page_offers_dictionary_lookups (test_seed_and_pages.ResultLookupTests.test_result_page_offers_dictionary_lookups) ... ok
+test_at_least_20_users_per_role_and_rows_per_table (test_seed_and_pages.SeedTests.test_at_least_20_users_per_role_and_rows_per_table) ... ok
+test_every_student_has_results (test_seed_and_pages.SeedTests.test_every_student_has_results) ... ok
+test_passwords_are_hashed_and_class_codes_unique (test_seed_and_pages.SeedTests.test_passwords_are_hashed_and_class_codes_unique) ... ok
+test_seed_command_asks_before_replacing_data (test_seed_and_pages.SeedTests.test_seed_command_asks_before_replacing_data) ... ok
+test_seed_command_with_yes_reseeds (test_seed_and_pages.SeedTests.test_seed_command_with_yes_reseeds) ... ok
+test_test_logins_work (test_seed_and_pages.SeedTests.test_test_logins_work) ... ok
+test_answers_are_cached (test_services.DictionaryServiceTests.test_answers_are_cached) ... ok
+test_cache_expires_after_ttl (test_services.DictionaryServiceTests.test_cache_expires_after_ttl) ... ok
+test_connection_error_gives_a_friendly_error (test_services.DictionaryServiceTests.test_connection_error_gives_a_friendly_error) ... ok
+test_failures_are_not_cached (test_services.DictionaryServiceTests.test_failures_are_not_cached) ... ok
+test_invalid_words_never_reach_the_api (test_services.DictionaryServiceTests.test_invalid_words_never_reach_the_api) ... ok
+test_lookup_parses_the_answer (test_services.DictionaryServiceTests.test_lookup_parses_the_answer) ... ok
+test_server_error_and_rate_limit (test_services.DictionaryServiceTests.test_server_error_and_rate_limit) ... ok
+test_timeout_gives_a_friendly_error (test_services.DictionaryServiceTests.test_timeout_gives_a_friendly_error) ... ok
+test_unknown_word_raises_word_not_found_and_is_remembered (test_services.DictionaryServiceTests.test_unknown_word_raises_word_not_found_and_is_remembered) ... ok
+test_unreadable_answers (test_services.DictionaryServiceTests.test_unreadable_answers) ... ok
+test_word_length_boundary (test_services.DictionaryServiceTests.test_word_length_boundary) ... ok
+test_cache_is_private (test_services.ServiceClassTests.test_cache_is_private) ... ok
+test_custom_exceptions (test_services.ServiceClassTests.test_custom_exceptions) ... ok
+test_shared_instances_use_the_timeout_setting (test_services.ServiceClassTests.test_shared_instances_use_the_timeout_setting) ... ok
+test_subclasses_override_parse (test_services.ServiceClassTests.test_subclasses_override_parse) ... ok
+test_bad_answer_and_timeout (test_services.ZenQuotesServiceTests.test_bad_answer_and_timeout) ... ok
+test_fetch_quotes_keeps_real_quotes_only (test_services.ZenQuotesServiceTests.test_fetch_quotes_keeps_real_quotes_only) ... ok
+test_limit_is_clamped (test_services.ZenQuotesServiceTests.test_limit_is_clamped) ... ok
+test_rate_limit_message_alone_is_an_error (test_services.ZenQuotesServiceTests.test_rate_limit_message_alone_is_an_error) ... ok
+test_client_cannot_claim_more_time_than_server_measured (test_typing_flow.TypingFlowTests.test_client_cannot_claim_more_time_than_server_measured) ... ok
+test_every_timed_test_length_starts_for_every_level (test_typing_flow.TypingFlowTests.test_every_timed_test_length_starts_for_every_level) ... ok
+test_history_and_dashboard_render (test_typing_flow.TypingFlowTests.test_history_and_dashboard_render) ... ok
+test_instructor_can_add_edit_and_delete_text (test_typing_flow.TypingFlowTests.test_instructor_can_add_edit_and_delete_text) ... ok
+test_instructor_sees_class_and_student_detail (test_typing_flow.TypingFlowTests.test_instructor_sees_class_and_student_detail) ... ok
+test_invalid_test_settings_redirect_to_setup (test_typing_flow.TypingFlowTests.test_invalid_test_settings_redirect_to_setup) ... ok
+test_leaderboard_lists_class_students (test_typing_flow.TypingFlowTests.test_leaderboard_lists_class_students) ... ok
+test_long_test_repeats_texts_to_fill_the_time (test_typing_flow.TypingFlowTests.test_long_test_repeats_texts_to_fill_the_time) ... ok
+test_practice_page_lists_texts_by_level (test_typing_flow.TypingFlowTests.test_practice_page_lists_texts_by_level) ... ok
+test_practice_session_is_scored_and_saved (test_typing_flow.TypingFlowTests.test_practice_session_is_scored_and_saved) ... ok
+test_student_cannot_open_instructor_pages (test_typing_flow.TypingFlowTests.test_student_cannot_open_instructor_pages) ... ok
+test_student_cannot_view_another_students_result (test_typing_flow.TypingFlowTests.test_student_cannot_view_another_students_result) ... ok
+test_submit_with_wrong_token_is_rejected (test_typing_flow.TypingFlowTests.test_submit_with_wrong_token_is_rejected) ... ok
+test_text_form_rejects_short_content (test_typing_flow.TypingFlowTests.test_text_form_rejects_short_content) ... ok
+test_timed_test_caps_elapsed_time_at_duration (test_typing_flow.TypingFlowTests.test_timed_test_caps_elapsed_time_at_duration) ... ok
+test_unrealistic_speed_is_not_saved (test_typing_flow.TypingFlowTests.test_unrealistic_speed_is_not_saved) ... ok
+test_accuracy_percent (test_typing_logic.TypingLogicTests.test_accuracy_percent) ... ok
+test_build_diff_includes_pending_tail (test_typing_logic.TypingLogicTests.test_build_diff_includes_pending_tail) ... ok
+test_build_diff_marks_each_character (test_typing_logic.TypingLogicTests.test_build_diff_marks_each_character) ... ok
+test_collapse_whitespace (test_typing_logic.TypingLogicTests.test_collapse_whitespace) ... ok
+test_compare_texts_counts_errors_by_character (test_typing_logic.TypingLogicTests.test_compare_texts_counts_errors_by_character) ... ok
+test_evaluate_ignores_characters_beyond_the_target (test_typing_logic.TypingLogicTests.test_evaluate_ignores_characters_beyond_the_target) ... ok
+test_evaluate_partial_text_counts_only_what_was_typed (test_typing_logic.TypingLogicTests.test_evaluate_partial_text_counts_only_what_was_typed) ... ok
+test_evaluate_reports_speed_accuracy_and_errors (test_typing_logic.TypingLogicTests.test_evaluate_reports_speed_accuracy_and_errors) ... ok
+test_format_duration_uses_floor_division_and_modulo (test_typing_logic.TypingLogicTests.test_format_duration_uses_floor_division_and_modulo) ... ok
+test_key_name (test_typing_logic.TypingLogicTests.test_key_name) ... ok
+test_newlines_in_typed_text_count_as_spaces (test_typing_logic.TypingLogicTests.test_newlines_in_typed_text_count_as_spaces) ... ok
+test_speed_verdict_prioritises_accuracy (test_typing_logic.TypingLogicTests.test_speed_verdict_prioritises_accuracy) ... ok
+test_words_per_minute_handles_zero_time (test_typing_logic.TypingLogicTests.test_words_per_minute_handles_zero_time) ... ok
+test_words_per_minute_uses_five_characters_per_word (test_typing_logic.TypingLogicTests.test_words_per_minute_uses_five_characters_per_word) ... ok
+
+----------------------------------------------------------------------
+Ran 235 tests in 54.288s
+
+OK

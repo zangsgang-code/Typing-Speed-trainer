@@ -57,6 +57,60 @@ def text_counts_by_level():
     return {row["level"]: row["total"] for row in rows}
 
 
+def title_taken(title, exclude_id=None):
+    row = get_db().execute(
+        "SELECT id FROM texts WHERE lower(title) = lower(?) AND id IS NOT ?", (title, exclude_id)
+    ).fetchone()
+    return row is not None
+
+
+def text_with_author(text_id):
+    return get_db().execute(
+        "SELECT t.*, u.full_name AS author FROM texts t LEFT JOIN users u ON u.id = t.created_by WHERE t.id = ?",
+        (text_id,),
+    ).fetchone()
+
+
+def create_text_returning_id(title, level, content, user_id, difficulty=None):
+    db = get_db()
+    cursor = db.execute(
+        "INSERT INTO texts (title, level, content, created_by, source, difficulty) VALUES (?, ?, ?, ?, 'instructor', ?)",
+        (title, level, content, user_id, difficulty),
+    )
+    db.commit()
+    return cursor.lastrowid
+
+
+def pipeline_runs(limit=20):
+    return get_db().execute(
+        "SELECT r.*, u.full_name AS triggered_name FROM pipeline_runs r "
+        "LEFT JOIN users u ON u.id = r.triggered_by ORDER BY r.id DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+
+
+def pipeline_run(run_id):
+    run = get_db().execute(
+        "SELECT r.*, u.full_name AS triggered_name FROM pipeline_runs r "
+        "LEFT JOIN users u ON u.id = r.triggered_by WHERE r.id = ?",
+        (run_id,),
+    ).fetchone()
+    if run is None:
+        return None, [], []
+    stages = get_db().execute(
+        "SELECT * FROM pipeline_stages WHERE run_id = ? ORDER BY position", (run_id,)
+    ).fetchall()
+    rejects = get_db().execute(
+        "SELECT * FROM pipeline_rejects WHERE run_id = ? ORDER BY id", (run_id,)
+    ).fetchall()
+    return run, stages, rejects
+
+
+def latest_pipeline_run_id():
+    row = get_db().execute("SELECT id FROM pipeline_runs ORDER BY id DESC LIMIT 1").fetchone()
+    return row["id"] if row else None
+
+
 def get_text(text_id):
     return get_db().execute("SELECT * FROM texts WHERE id = ?", (text_id,)).fetchone()
 
@@ -74,19 +128,23 @@ def text_contents(text_ids):
 
 
 def create_text(title, level, content, user_id):
+    from models import Passage
+
     db = get_db()
     db.execute(
-        "INSERT INTO texts (title, level, content, created_by) VALUES (?, ?, ?, ?)",
-        (title, level, content, user_id),
+        "INSERT INTO texts (title, level, content, created_by, source, difficulty) VALUES (?, ?, ?, ?, 'instructor', ?)",
+        (title, level, content, user_id, Passage(title, content).compute_difficulty()),
     )
     db.commit()
 
 
 def update_text(text_id, title, level, content):
+    from models import Passage
+
     db = get_db()
     db.execute(
-        "UPDATE texts SET title = ?, level = ?, content = ? WHERE id = ?",
-        (title, level, content, text_id),
+        "UPDATE texts SET title = ?, level = ?, content = ?, difficulty = ? WHERE id = ?",
+        (title, level, content, Passage(title, content).compute_difficulty(), text_id),
     )
     db.commit()
 

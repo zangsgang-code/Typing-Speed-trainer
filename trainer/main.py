@@ -17,7 +17,7 @@ from flask import (
 
 from . import queries
 from .auth import login_required
-from .typing_logic import build_diff, collapse_whitespace, evaluate, speed_verdict
+from .typing_logic import build_diff, collapse_whitespace, evaluate, mistyped_words, speed_verdict
 
 bp = Blueprint("main", __name__)
 
@@ -71,7 +71,8 @@ def practice():
         for level in levels
         if selected in (None, level)
     }
-    return render_template("practice.html", grouped=grouped, selected=selected)
+    has_quotes = any(text["source"] == "zenquotes" for text in texts)
+    return render_template("practice.html", grouped=grouped, selected=selected, has_quotes=has_quotes)
 
 
 @bp.route("/practice/<int:text_id>")
@@ -86,6 +87,7 @@ def practice_text(text_id):
         attempt=attempt,
         target=_build_target(attempt["text_ids"]),
         heading=text["title"],
+        text=text,
     )
 
 
@@ -164,8 +166,10 @@ def result(result_id):
         abort(403)
 
     diff = []
+    lookup_words = []
     if row["target_text"] and row["typed_text"]:
         diff = build_diff(row["target_text"], row["typed_text"])
+        lookup_words = mistyped_words(row["target_text"], row["typed_text"])
 
     if is_owner:
         back_url = url_for("stats.history")
@@ -178,6 +182,7 @@ def result(result_id):
         is_owner=is_owner,
         errors=queries.result_errors(result_id),
         diff=diff,
+        lookup_words=lookup_words,
         verdict=speed_verdict(row["wpm"], row["accuracy"]),
         retry_url=_retry_url(row["mode"], row["level"], [row["text_id"]], row["duration_seconds"]),
         back_url=back_url,

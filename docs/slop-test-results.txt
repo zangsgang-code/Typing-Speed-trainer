@@ -1,0 +1,112 @@
+
+=== Engineered version ===
+test_accuracy_is_measured_per_character (__main__.EngineeredScoring.test_accuracy_is_measured_per_character) ... ok
+test_empty_input_does_not_crash (__main__.EngineeredScoring.test_empty_input_does_not_crash) ... ok
+test_extra_characters_past_the_passage_are_ignored (__main__.EngineeredScoring.test_extra_characters_past_the_passage_are_ignored) ... ok
+test_line_breaks_count_as_spaces (__main__.EngineeredScoring.test_line_breaks_count_as_spaces) ... ok
+test_mistakes_lower_the_speed (__main__.EngineeredScoring.test_mistakes_lower_the_speed) ... ok
+test_partial_text_in_a_timed_test_is_fully_accurate (__main__.EngineeredScoring.test_partial_text_in_a_timed_test_is_fully_accurate) ... ok
+test_reports_which_characters_were_missed (__main__.EngineeredScoring.test_reports_which_characters_were_missed) ... ok
+test_wpm_counts_five_characters_as_a_word (__main__.EngineeredScoring.test_wpm_counts_five_characters_as_a_word) ... ok
+test_zero_seconds_does_not_crash (__main__.EngineeredScoring.test_zero_seconds_does_not_crash) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.090s
+
+OK
+
+=== AISlop version ===
+test_accuracy_is_measured_per_character (__main__.AISlopScoring.test_accuracy_is_measured_per_character) ... FAIL
+test_empty_input_does_not_crash (__main__.AISlopScoring.test_empty_input_does_not_crash) ... FAIL
+test_extra_characters_past_the_passage_are_ignored (__main__.AISlopScoring.test_extra_characters_past_the_passage_are_ignored) ... FAIL
+test_line_breaks_count_as_spaces (__main__.AISlopScoring.test_line_breaks_count_as_spaces) ... FAIL
+test_mistakes_lower_the_speed (__main__.AISlopScoring.test_mistakes_lower_the_speed) ... FAIL
+test_partial_text_in_a_timed_test_is_fully_accurate (__main__.AISlopScoring.test_partial_text_in_a_timed_test_is_fully_accurate) ... FAIL
+test_reports_which_characters_were_missed (__main__.AISlopScoring.test_reports_which_characters_were_missed) ... FAIL
+test_wpm_counts_five_characters_as_a_word (__main__.AISlopScoring.test_wpm_counts_five_characters_as_a_word) ... ok
+test_zero_seconds_does_not_crash (__main__.AISlopScoring.test_zero_seconds_does_not_crash) ... ERROR
+
+======================================================================
+ERROR: test_zero_seconds_does_not_crash (__main__.AISlopScoring.test_zero_seconds_does_not_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 61, in test_zero_seconds_does_not_crash
+    result = self.run_score(self.passage, "the", 0)
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 45, in run_score
+    return type(self).score(target, typed, seconds)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 35, in slop_score
+    return load_slop().calculate_results(target, typed, seconds)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/typetrack/ai-slop/scoring.py", line 6, in calculate_results
+    wpm = len(typed_words) / minutes
+          ~~~~~~~~~~~~~~~~~^~~~~~~~~
+ZeroDivisionError: float division by zero
+
+======================================================================
+FAIL: test_accuracy_is_measured_per_character (__main__.AISlopScoring.test_accuracy_is_measured_per_character)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 58, in test_accuracy_is_measured_per_character
+    self.assertAlmostEqual(result["accuracy"], 10 / 11 * 100, delta=0.2)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 50.0 != 90.9090909090909 within 0.2 delta (40.90909090909091 difference)
+
+======================================================================
+FAIL: test_empty_input_does_not_crash (__main__.AISlopScoring.test_empty_input_does_not_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 83, in test_empty_input_does_not_crash
+    self.assertEqual(result["wpm"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 6 != 0
+
+======================================================================
+FAIL: test_extra_characters_past_the_passage_are_ignored (__main__.AISlopScoring.test_extra_characters_past_the_passage_are_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 70, in test_extra_characters_past_the_passage_are_ignored
+    self.assertEqual(result["accuracy"], 100.0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 50.0 != 100.0
+
+======================================================================
+FAIL: test_line_breaks_count_as_spaces (__main__.AISlopScoring.test_line_breaks_count_as_spaces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 74, in test_line_breaks_count_as_spaces
+    self.assertEqual(result["accuracy"], 100.0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.0 != 100.0
+
+======================================================================
+FAIL: test_mistakes_lower_the_speed (__main__.AISlopScoring.test_mistakes_lower_the_speed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 54, in test_mistakes_lower_the_speed
+    self.assertLess(sloppy["wpm"], perfect["wpm"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 18 not less than 18
+
+======================================================================
+FAIL: test_partial_text_in_a_timed_test_is_fully_accurate (__main__.AISlopScoring.test_partial_text_in_a_timed_test_is_fully_accurate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 66, in test_partial_text_in_a_timed_test_is_fully_accurate
+    self.assertEqual(result["accuracy"], 100.0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 22.22 != 100.0
+
+======================================================================
+FAIL: test_reports_which_characters_were_missed (__main__.AISlopScoring.test_reports_which_characters_were_missed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/typetrack/scripts/compare_slop.py", line 78, in test_reports_which_characters_were_missed
+    self.assertIn("char_errors", result)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'char_errors' not found in {'wpm': 12, 'accuracy': 0.0}
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+FAILED (failures=7, errors=1)

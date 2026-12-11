@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}AI slop vs. engineered{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Compare</p>
+    <h1>AI slop vs. the engineered TypeTrack</h1>
+    <p class="lede">
+      The "before" screens come from an AI assistant's first answer to one short prompt, accepted without review
+      (kept in <code>ai-slop/</code>, never deployed). The "after" screens are the system we designed, reviewed and tested.
+    </p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Main screen: desktop</h2><span class="muted small">Same window size: 1280 × 800</span></div>
+  <div class="compare-grid">
+    <figure class="shot"><img src="{{ url_for('static', filename='compare/before-desktop.png') }}" alt="AI slop typing page on desktop: purple gradient, fake statistics and placeholder buttons" loading="lazy"><figcaption><span class="tag tag-bad">Before</span> AI slop, accepted as-is</figcaption></figure>
+    <figure class="shot"><img src="{{ url_for('static', filename='compare/after-desktop.png') }}" alt="Engineered TypeTrack typing page on desktop: white and grey layout with live statistics" loading="lazy"><figcaption><span class="tag tag-good">After</span> Engineered TypeTrack</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Main screen: phone</h2><span class="muted small">Same screen size: 390 × 844</span></div>
+  <div class="compare-grid phones">
+    <figure class="shot"><img src="{{ url_for('static', filename='compare/before-phone.png') }}" alt="AI slop page on a phone: the layout is wider than the screen and gets cut off" loading="lazy"><figcaption><span class="tag tag-bad">Before</span> Layout is cut off; fixed widths</figcaption></figure>
+    <figure class="shot"><img src="{{ url_for('static', filename='compare/after-phone.png') }}" alt="Engineered TypeTrack typing page on a phone: everything fits and stays readable" loading="lazy"><figcaption><span class="tag tag-good">After</span> Fits from 320 px up</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>One feature: scoring a typing test</h2></div>
+  <div class="grid-2 even feature-compare">
+    <div>
+      <h3>Before (<code>ai-slop/scoring.py</code>)</h3>
+      <ul class="plain-list">
+        <li>Counts typed <em>words</em> split on spaces, so "WPM" depends on how many spaces you press.</li>
+        <li>Accuracy compares whole words, so one wrong letter marks the whole word wrong.</li>
+        <li>Divides by zero when the time is 0, and crashes on a blank answer.</li>
+        <li>The browser computes WPM and the server stores whatever it is sent, so anyone can post 9,999 WPM.</li>
+        <li>No record of which keys were missed.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>After (<code>trainer/typing_logic.py</code> + <code>main.submit</code>)</h3>
+      <ul class="plain-list">
+        <li>WPM = correct characters ÷ 5 ÷ minutes, computed on the server.</li>
+        <li>Accuracy is per character; every mistake is saved as an expected/typed key pair.</li>
+        <li>Handles zero time, empty input, extra characters and line breaks.</li>
+        <li>Uses a one-time session token, caps the time with the server's clock and rejects anything over 250 WPM.</li>
+        <li>Covered by unit tests in <code>tests/test_typing_logic.py</code> and <code>tests/test_typing_flow.py</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Proof with tests</h3>
+  {% if slop %}
+    <p class="muted">The same {{ slop.tests }} scoring tests run against both versions (<code>python -m scripts.compare_slop</code>):
+      engineered <strong>{{ slop.engineered_passed }}/{{ slop.tests }}</strong>, AI slop <strong>{{ slop.slop_passed }}/{{ slop.tests }}</strong>.</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Test</th><th>Engineered</th><th>AI slop</th></tr></thead>
+        <tbody>
+          {% for row in slop.rows %}
+            <tr>
+              <td>{{ row.test|capitalize|replace('Wpm', 'WPM') }}</td>
+              <td><span class="status-chip status-{{ 'done' if row.engineered else 'failed' }}">{{ 'Pass' if row.engineered else 'Fail' }}</span></td>
+              <td><span class="status-chip status-{{ 'done' if row.slop else 'failed' }}">{{ 'Pass' if row.slop else 'Fail' }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Run <code>python -m scripts.compare_slop</code> to generate the test comparison.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Comparison table</h2></div>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th>Area</th><th>AI slop (before)</th><th>Engineered (after)</th></tr></thead>
+      <tbody>
+        {% for area, before, after in [
+          ("Code structure", "One file; routes, data and logic mixed together.", "Packages: trainer/ (web), pipeline/, models/, services/, scripts/; one module per job."),
+          ("Readability", "Short names, magic numbers, no docstrings.", "Clear names, docstrings on classes and stages, constants for every rule."),
+          ("Validation", "None on the server; trusts the browser.", "Every form, POST and PUT is validated; the pipeline has five rule classes."),
+          ("Error handling", "Crashes on zero time, blank input or a missing JSON field.", "Custom exceptions, try/except/else/finally, friendly messages, JSON errors under /api."),
+          ("Security", "Hard-coded secret key, no login, no CSRF, accepts any score.", "Hashed passwords, CSRF tokens, login throttling, server-side scoring, secrets in .env."),
+          ("Accessibility", "Emoji-only headings, low contrast on the gradient, no labels.", "Labels on every field, focus rings, screen-reader announcements, good contrast."),
+          ("Responsiveness", "Fixed 1200 px and 900 px widths; cut off on phones.", "Fluid layout from 320 px, phone menu, stacked tables, phone-sized charts."),
+          ("Performance", "Scores kept in a Python list that grows forever.", "SQLite with indexes, cached API calls, partial redraws while typing."),
+          ("Tests", "None.", "Over 200 unittest tests, including mocked API calls; GitHub Actions runs them."),
+          ("Documentation", "None.", "README with 17 sections, architecture page, pipeline docs, endpoint table."),
+        ] %}
+          <tr>
+            <td class="cell-main strong">{{ area }}</td>
+            <td data-label="AI slop">{{ before }}</td>
+            <td data-label="Engineered">{{ after }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

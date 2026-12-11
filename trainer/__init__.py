@@ -1,7 +1,7 @@
 import os
 import secrets
 
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
@@ -13,6 +13,16 @@ ERROR_MESSAGES = {
     ),
     403: ("Not allowed", "You do not have permission to open this page."),
     404: ("Page not found", "The page you were looking for does not exist."),
+    405: ("Method not allowed", "This address does not accept that kind of request."),
+    500: ("Something went wrong", "The server hit an unexpected problem. Please try again."),
+}
+
+API_MESSAGES = {
+    400: "Bad request.",
+    403: "You do not have permission to do this.",
+    404: "Not found.",
+    405: "This endpoint does not accept that HTTP method.",
+    500: "The server hit an unexpected problem.",
 }
 
 csrf = CSRFProtect()
@@ -56,22 +66,26 @@ def create_app(config_object=Config, overrides=None):
 
     from .auth import bp as auth_bp
     from .instructor import bp as instructor_bp
+    from .api import bp as api_bp
     from .main import bp as main_bp
+    from .pages import bp as pages_bp
     from .race import bp as race_bp
     from .stats import bp as stats_bp
 
-    for blueprint in (auth_bp, main_bp, stats_bp, instructor_bp, race_bp):
+    for blueprint in (auth_bp, main_bp, stats_bp, instructor_bp, race_bp, api_bp, pages_bp):
         app.register_blueprint(blueprint)
+    csrf.exempt(api_bp)
 
     @app.route("/favicon.ico")
     def favicon():
         return send_from_directory(app.static_folder, "favicon.ico", mimetype="image/vnd.microsoft.icon")
 
-    from .typing_logic import key_name
+    from .typing_logic import key_name, format_duration
 
     from .pagination import page_url
 
     app.add_template_filter(key_name, "key")
+    app.add_template_filter(format_duration, "clock")
     app.add_template_global(page_url, "page_url")
 
     @app.context_processor
@@ -85,8 +99,11 @@ def create_app(config_object=Config, overrides=None):
         }
 
     def render_error(error):
-        title, message = ERROR_MESSAGES[error.code]
-        return render_template("error.html", code=error.code, title=title, message=message), error.code
+        code = getattr(error, "code", 500) or 500
+        if request.path.startswith("/api/"):
+            return jsonify({"error": API_MESSAGES.get(code, "Request failed.")}), code
+        title, message = ERROR_MESSAGES.get(code, ERROR_MESSAGES[500])
+        return render_template("error.html", code=code, title=title, message=message), code
 
     for code in ERROR_MESSAGES:
         app.register_error_handler(code, render_error)

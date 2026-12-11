@@ -46,6 +46,7 @@
               {{ nav_link('stats.history', 'History', ('main.result',)) }}
             {% endif %}
             {{ nav_link('stats.leaderboard', 'Leaderboard') }}
+            {{ nav_link('pages.pipeline', 'Pipeline') }}
           </nav>
           <div class="user-menu">
             <span class="user-chip">
@@ -85,6 +86,11 @@
   <footer class="footer">
     <div class="container footer-inner">
       <span>{{ APP_NAME }} · Typing Speed and Accuracy Trainer</span>
+      <nav class="footer-links" aria-label="Project pages">
+        <a href="{{ url_for('pages.architecture') }}">Architecture</a>
+        <a href="{{ url_for('pages.compare') }}">AI slop vs. engineered</a>
+        {% if g.user %}<a href="{{ url_for('pages.pipeline') }}">Pipeline</a>{% endif %}
+      </nav>
     </div>
   </footer>
 

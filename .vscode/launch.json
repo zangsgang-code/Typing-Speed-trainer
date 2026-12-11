@@ -11,17 +11,39 @@
         "FLASK_APP": "app.py",
         "FLASK_DEBUG": "1"
       },
-      "args": ["run", "--port", "8000", "--no-debugger"],
+      "args": [
+        "run",
+        "--port",
+        "8000",
+        "--no-debugger"
+      ],
       "jinja": true,
       "justMyCode": true
     },
     {
-      "name": "Run tests (pytest)",
+      "name": "Run tests (unittest)",
       "type": "debugpy",
       "request": "launch",
-      "module": "pytest",
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
       "cwd": "${workspaceFolder}",
       "justMyCode": false
+    },
+    {
+      "name": "Run pipeline (dry run)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pipeline.run",
+      "args": [
+        "--dry-run"
+      ],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
     }
   ]
 }

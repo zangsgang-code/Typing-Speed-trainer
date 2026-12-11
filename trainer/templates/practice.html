@@ -36,6 +36,7 @@
           </div>
           <h3>{{ text.title }}</h3>
           <p>{{ text.content|truncate(120) }}</p>
+          {% if text.source == 'zenquotes' %}<span class="muted small">Quote by {{ text.attribution }} · via ZenQuotes API</span>{% endif %}
           <span class="text-start">Start typing →</span>
         </a>
       {% endfor %}
@@ -45,4 +46,7 @@
   {% endif %}
 </section>
 {% endfor %}
+{% if has_quotes %}
+<p class="attribution">Inspirational quotes provided by <a href="https://zenquotes.io/" target="_blank" rel="noopener">ZenQuotes API</a>.</p>
+{% endif %}
 {% endblock %}

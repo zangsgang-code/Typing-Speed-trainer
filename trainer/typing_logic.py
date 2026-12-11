@@ -89,6 +89,40 @@ def build_diff(target, typed, tail=60):
     return cells
 
 
+def mistyped_words(target, typed, limit=8):
+    """Words of the passage that contain at least one mistyped letter.
+
+    Only plain alphabetic words of three or more letters are returned, because
+    those are the ones worth looking up in the dictionary.
+    """
+    typed = normalize_typed(typed or "")[: len(target)]
+    words, seen = [], set()
+    position = 0
+    for word in target.split(" "):
+        start, end = position, position + len(word)
+        position = end + 1
+        if start >= len(typed):
+            break
+        if typed[start:end] == word:
+            continue
+        clean = word.strip(".,;:!?\"'()[]").lower()
+        if len(clean) < 3 or not clean.isalpha() or clean in seen:
+            continue
+        seen.add(clean)
+        words.append(clean)
+        if len(words) >= limit:
+            break
+    return words
+
+
+def format_duration(seconds):
+    """Turn 75.4 seconds into "1:15" (minutes:seconds)."""
+    whole = int(round(seconds))
+    minutes = whole // 60
+    rest = whole % 60
+    return f"{minutes}:{rest:02d}"
+
+
 def speed_verdict(wpm, accuracy):
     if accuracy < 85:
         return "Slow down a little. Accuracy first, then the speed will follow."

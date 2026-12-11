@@ -72,4 +72,24 @@
     {% endif %}
   </div>
 </section>
+{% if lookup_words %}
+<section class="card" id="word-lookup">
+  <div class="card-head">
+    <h2>Words you slipped on</h2>
+    <span class="muted small">Tap a word to see what it means</span>
+  </div>
+  <div class="word-chips" role="list">
+    {% for word in lookup_words %}
+      <button type="button" class="word-chip" role="listitem" data-word="{{ word }}" data-url="{{ url_for('api.dictionary', word=word) }}">{{ word }}</button>
+    {% endfor %}
+  </div>
+  <div class="definition" id="definition" aria-live="polite">
+    <p class="muted">Choose a word above.</p>
+  </div>
+  <p class="attribution">Definitions from the <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary API</a>.</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if lookup_words %}<script src="{{ url_for('static', filename='js/dictionary.js') }}"></script>{% endif %}
 {% endblock %}

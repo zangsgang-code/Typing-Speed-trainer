@@ -18,6 +18,7 @@ from werkzeug.security import generate_password_hash
 from . import queries
 from .auth import check_password_rules, instructor_required
 from .pagination import get_page
+from .validation import clean_text_fields, text_error
 
 bp = Blueprint("instructor", __name__, url_prefix="/instructor")
 
@@ -63,19 +64,12 @@ def _csv_safe(value):
     return text
 
 
-def _read_text_form():
-    form = {
-        "title": request.form.get("title", "").strip(),
-        "level": request.form.get("level", ""),
-        "content": " ".join(request.form.get("content", "").split()),
-    }
-    if len(form["title"]) < 3 or len(form["title"]) > 80:
-        return form, "Titles must be between 3 and 80 characters."
-    if form["level"] not in current_app.config["LEVELS"]:
-        return form, "Please choose a level."
-    if len(form["content"]) < 20:
-        return form, "The practice text must be at least 20 characters long."
-    return form, None
+def _read_text_form(exclude_id=None):
+    form = clean_text_fields(request.form)
+    error = text_error(form, current_app.config["LEVELS"])
+    if error is None and queries.title_taken(form["title"], exclude_id):
+        error = f'A practice text called "{form["title"]}" already exists. Choose another title.'
+    return form, error
 
 
 @bp.route("/")
@@ -133,7 +127,7 @@ def edit_text(text_id):
     text = _text_for_instructor_or_403(text_id)
     form = {"title": text["title"], "level": text["level"], "content": text["content"]}
     if request.method == "POST":
-        form, error = _read_text_form()
+        form, error = _read_text_form(exclude_id=text_id)
         if error is None:
             queries.update_text(text_id, form["title"], form["level"], form["content"])
             flash(f"Saved changes to \"{form['title']}\".", "success")

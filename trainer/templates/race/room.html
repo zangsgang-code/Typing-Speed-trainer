@@ -4,9 +4,9 @@
 {% block content %}
 <section id="race-app" class="race-page"
   data-kind="{{ race.kind }}"
-  data-state-url="{{ url_for('race.state', code=race.code) }}"
-  data-progress-url="{{ url_for('race.progress', code=race.code) }}"
-  data-start-url="{{ url_for('race.start', code=race.code) }}">
+  data-state-url="{{ url_for('api.race_state', code=race.code) }}"
+  data-progress-url="{{ url_for('api.update_progress', code=race.code) }}"
+  data-start-url="{{ url_for('api.start_race', code=race.code) }}">
 
   <div class="page-head">
     <div>

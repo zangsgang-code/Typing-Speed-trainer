@@ -1,6 +1,10 @@
 import os
 
+from dotenv import load_dotenv
+
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
 def _flag(name, default):
@@ -25,9 +29,13 @@ class Config:
     # In development a random key is generated once and stored in instance/.secret_key.
     SECRET_KEY = os.environ.get("SECRET_KEY") or None
 
-    DATABASE = os.environ.get(
-        "TYPETRACK_DATABASE", os.path.join(BASE_DIR, "instance", "typetrack.sqlite")
-    )
+    DATABASE = os.environ.get("TYPETRACK_DATABASE") or os.path.join(BASE_DIR, "instance", "typetrack.sqlite")
+
+    # Load the sample users, results and races when the database is empty.
+    SEED_SAMPLE_DATA = _flag("TYPETRACK_SEED_SAMPLE", True)
+    PUBLIC_URL = os.environ.get("TYPETRACK_PUBLIC_URL", "")
+    REPO_URL = os.environ.get("TYPETRACK_REPO_URL", "")
+    PIPELINE_OUTPUT_DIR = os.environ.get("TYPETRACK_PIPELINE_OUTPUT") or os.path.join(BASE_DIR, "data", "processed")
 
     # Sessions and cookies
     SESSION_COOKIE_HTTPONLY = True
@@ -65,3 +73,4 @@ class TestingConfig(Config):
     SECRET_KEY = "testing-secret"
     SESSION_COOKIE_SECURE = False
     WTF_CSRF_ENABLED = False
+    SEED_SAMPLE_DATA = False

@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Night Sky",
+    "level": "beginner",
+    "content": "On a clear night we lie on the grass and look up. We count the stars, find the moon, and wait for a bright light to cross the dark sky."
+  },
+  {
+    "title": "Saving for a Bike",
+    "level": "",
+    "content": "Ana saves twenty pesos from her allowance every school day. After four months she has enough to buy a used bike, a helmet and a small bell."
+  },
+  {
+    "title": "Version Control",
+    "level": "advanced",
+    "content": "Run `git checkout -b feature/login` to start a branch, commit often with clear messages (e.g., \"feat: add login form\"), then open a pull request for review."
+  },
+  {
+    "title": "Missing Content",
+    "level": "beginner",
+    "content": ""
+  }
+]
