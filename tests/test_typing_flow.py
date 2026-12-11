@@ -167,3 +167,20 @@ def test_text_form_rejects_short_content(client, auth):
         "/instructor/texts/new", data={"title": "Tiny", "level": "beginner", "content": "too short"}
     )
     assert b"at least 20 characters" in response.data
+
+
+def test_every_timed_test_length_starts_for_every_level(app, client, auth):
+    auth.login()
+    for level in app.config["LEVELS"]:
+        for duration in app.config["TEST_DURATIONS"]:
+            response = client.get(f"/test/start?level={level}&duration={duration}")
+            assert response.status_code == 200, (level, duration)
+
+
+def test_long_test_repeats_texts_to_fill_the_time(app, client, auth, age_attempt):
+    auth.login()
+    client.get("/test/start?level=beginner&duration=120")
+    attempt = age_attempt(10)
+    assert len(attempt["text_ids"]) > len(set(attempt["text_ids"]))
+    target = _target(app, attempt["text_ids"])
+    assert len(target) >= 120 * app.config["TEST_CHARS_PER_SECOND"]

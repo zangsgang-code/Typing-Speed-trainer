@@ -64,9 +64,10 @@ def get_text(text_id):
 def text_contents(text_ids):
     if not text_ids:
         return []
-    placeholders = ",".join("?" for _ in text_ids)
+    unique_ids = list(dict.fromkeys(text_ids))
+    placeholders = ",".join("?" for _ in unique_ids)
     rows = get_db().execute(
-        f"SELECT id, content FROM texts WHERE id IN ({placeholders})", tuple(set(text_ids))
+        f"SELECT id, content FROM texts WHERE id IN ({placeholders})", tuple(unique_ids)
     ).fetchall()
     lookup = {row["id"]: row["content"] for row in rows}
     return [lookup[text_id] for text_id in text_ids if text_id in lookup]

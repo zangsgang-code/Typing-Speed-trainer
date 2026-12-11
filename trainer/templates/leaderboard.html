@@ -36,7 +36,7 @@
 <section class="card">
   {% if rows %}
     <div class="table-wrap">
-      <table class="table">
+      <table class="table stack stack-2">
         <thead>
           <tr>
             <th>Rank</th>
@@ -50,8 +50,8 @@
         <tbody>
           {% for row in rows %}
             <tr class="{{ 'is-me' if row.id == g.user.id }}">
-              <td><span class="rank rank-{{ loop.index }}">{{ loop.index }}</span></td>
-              <td>
+              <td class="cell-rank"><span class="rank rank-{{ loop.index }}">{{ loop.index }}</span></td>
+              <td class="cell-main">
                 {% if g.user.role == 'instructor' %}
                   <a href="{{ url_for('instructor.student_detail', user_id=row.id) }}"><strong>{{ row.full_name }}</strong></a>
                 {% else %}
@@ -60,10 +60,10 @@
                 {% if row.id == g.user.id %}<span class="you-tag">You</span>{% endif %}
                 <div class="muted small">@{{ row.username }}</div>
               </td>
-              <td class="num strong">{{ row.best_wpm }}</td>
-              <td class="num">{{ row.avg_accuracy }}%</td>
-              <td class="num">{{ row.tests }}</td>
-              <td class="num">{{ row.last_test[:10] }}</td>
+              <td class="num strong" data-label="Best WPM">{{ row.best_wpm }}</td>
+              <td class="num" data-label="Avg accuracy">{{ row.avg_accuracy }}%</td>
+              <td class="num" data-label="Qualifying tests">{{ row.tests }}</td>
+              <td class="num" data-label="Last test (UTC)">{{ row.last_test[:10] }}</td>
             </tr>
           {% endfor %}
         </tbody>

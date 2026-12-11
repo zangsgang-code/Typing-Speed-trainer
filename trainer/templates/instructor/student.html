@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, results_table, error_list, pagination %}
+{% from "_macros.html" import stat_card, results_table, error_list, pagination, chart %}
 {% block title %}{{ student.full_name }}{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -23,7 +23,7 @@
 <section class="grid-2 even">
   <div class="card">
     <div class="card-head"><h2>Speed and accuracy over time</h2></div>
-    <img class="chart" src="{{ url_for('stats.progress_png', user_id=student.id) }}" alt="Charts of {{ student.full_name }}'s words per minute and accuracy">
+    {{ chart(url_for('stats.progress_png', user_id=student.id), "Charts of " ~ student.full_name ~ "'s words per minute and accuracy") }}
   </div>
   <div class="card">
     <div class="card-head"><h2>Error analysis by character</h2></div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, results_table, pagination %}
+{% from "_macros.html" import stat_card, results_table, pagination, chart %}
 {% block title %}History{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -20,11 +20,11 @@
 <section class="grid-2 even">
   <div class="card">
     <div class="card-head"><h2>Speed and accuracy over time</h2></div>
-    <img class="chart" src="{{ url_for('stats.progress_png', user_id=g.user.id) }}" alt="Charts of words per minute and accuracy across your last 30 sessions">
+    {{ chart(url_for('stats.progress_png', user_id=g.user.id), "Charts of words per minute and accuracy across your last 30 sessions") }}
   </div>
   <div class="card">
     <div class="card-head"><h2>Error analysis by character</h2></div>
-    <img class="chart" src="{{ url_for('stats.errors_png', user_id=g.user.id) }}" alt="Bar chart of the characters you mistype most often">
+    {{ chart(url_for('stats.errors_png', user_id=g.user.id), "Bar chart of the characters you mistype most often") }}
   </div>
 </section>
 

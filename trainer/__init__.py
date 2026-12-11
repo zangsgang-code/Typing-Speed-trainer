@@ -1,7 +1,7 @@
 import os
 import secrets
 
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
@@ -62,6 +62,10 @@ def create_app(config_object=Config, overrides=None):
 
     for blueprint in (auth_bp, main_bp, stats_bp, instructor_bp, race_bp):
         app.register_blueprint(blueprint)
+
+    @app.route("/favicon.ico")
+    def favicon():
+        return send_from_directory(app.static_folder, "favicon.ico", mimetype="image/vnd.microsoft.icon")
 
     from .typing_logic import key_name
 

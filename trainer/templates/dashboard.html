@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, results_table, error_list %}
+{% from "_macros.html" import stat_card, results_table, error_list, chart %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -31,7 +31,7 @@
       <h2>Your progress</h2>
       <a href="{{ url_for('stats.history') }}">Full history →</a>
     </div>
-    <img class="chart" src="{{ url_for('stats.progress_png', user_id=g.user.id) }}" alt="Charts of words per minute and accuracy for your recent sessions">
+    {{ chart(url_for('stats.progress_png', user_id=g.user.id), "Charts of words per minute and accuracy for your recent sessions") }}
   </div>
   <div class="card">
     <div class="card-head"><h2>Keys to work on</h2></div>

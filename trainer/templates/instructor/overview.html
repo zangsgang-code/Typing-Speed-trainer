@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat_card, error_list, pagination %}
+{% from "_macros.html" import stat_card, error_list, pagination, chart %}
 {% block title %}My class{% endblock %}
 {% block content %}
 <section class="page-head">
@@ -38,7 +38,7 @@
   </div>
   {% if students %}
     <div class="table-wrap">
-      <table class="table">
+      <table class="table stack stack-2">
         <thead>
           <tr>
             <th>Student</th>
@@ -54,14 +54,14 @@
         <tbody>
           {% for s in students %}
             <tr>
-              <td><strong>{{ s.full_name }}</strong><div class="muted small">@{{ s.username }}</div></td>
-              <td class="num">{{ s.sessions }}</td>
-              <td class="num">{{ s.tests or 0 }}</td>
-              <td class="num strong">{{ s.best_wpm if s.best_wpm is not none else '–' }}</td>
-              <td class="num">{{ s.avg_wpm if s.avg_wpm is not none else '–' }}</td>
-              <td class="num">{{ (s.avg_accuracy ~ '%') if s.avg_accuracy is not none else '–' }}</td>
-              <td class="num">{{ s.last_active[:10] if s.last_active else 'Never' }}</td>
-              <td class="num"><a href="{{ url_for('instructor.student_detail', user_id=s.id) }}">View</a></td>
+              <td class="cell-main"><strong>{{ s.full_name }}</strong><div class="muted small">@{{ s.username }}</div></td>
+              <td class="num" data-label="Sessions">{{ s.sessions }}</td>
+              <td class="num" data-label="Tests">{{ s.tests or 0 }}</td>
+              <td class="num strong" data-label="Best WPM">{{ s.best_wpm if s.best_wpm is not none else '–' }}</td>
+              <td class="num" data-label="Avg WPM">{{ s.avg_wpm if s.avg_wpm is not none else '–' }}</td>
+              <td class="num" data-label="Avg accuracy">{{ (s.avg_accuracy ~ '%') if s.avg_accuracy is not none else '–' }}</td>
+              <td class="num" data-label="Last active (UTC)">{{ s.last_active[:10] if s.last_active else 'Never' }}</td>
+              <td class="num cell-action"><a href="{{ url_for('instructor.student_detail', user_id=s.id) }}">View</a></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -76,7 +76,7 @@
 <section class="grid-2">
   <div class="card">
     <div class="card-head"><h2>Class error analysis</h2></div>
-    <img class="chart" src="{{ url_for('stats.class_errors_png') }}" alt="Bar chart of the characters the class mistypes most often">
+    {{ chart(url_for('stats.class_errors_png'), "Bar chart of the characters the class mistypes most often") }}
   </div>
   <div class="card">
     <div class="card-head"><h2>Keys to focus on in class</h2></div>

@@ -19,7 +19,7 @@ Practice
 {% macro results_table(results, empty="No sessions yet. Try a practice text to get started.") %}
 {% if results %}
 <div class="table-wrap">
-  <table class="table">
+  <table class="table stack">
     <thead>
       <tr>
         <th>Date (UTC)</th>
@@ -35,14 +35,14 @@ Practice
     <tbody>
       {% for r in results %}
       <tr>
-        <td>{{ r.created_at[:16] }}</td>
-        <td>{{ mode_label(r) }}</td>
-        <td>{{ level_badge(r.level) }}</td>
-        <td class="num strong">{{ r.wpm }}</td>
-        <td class="num">{{ r.accuracy }}%</td>
-        <td class="num">{{ r.error_count }}</td>
-        <td class="num">{{ r.elapsed_seconds|round|int }}s</td>
-        <td class="num"><a href="{{ url_for('main.result', result_id=r.id) }}">Details</a></td>
+        <td class="cell-main" data-label="Date (UTC)">{{ r.created_at[:16] }}</td>
+        <td data-label="Mode">{{ mode_label(r) }}</td>
+        <td data-label="Level">{{ level_badge(r.level) }}</td>
+        <td class="num strong" data-label="WPM">{{ r.wpm }}</td>
+        <td class="num" data-label="Accuracy">{{ r.accuracy }}%</td>
+        <td class="num" data-label="Errors">{{ r.error_count }}</td>
+        <td class="num" data-label="Time">{{ r.elapsed_seconds|round|int }}s</td>
+        <td class="num cell-action"><a href="{{ url_for('main.result', result_id=r.id) }}">Details</a></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -75,11 +75,25 @@ Practice
     <kbd class="error-key">{{ e.char|key }}</kbd>
     <div class="error-bar"><span style="width: {{ (e.total / errors[0].total * 100)|round(1) }}%"></span></div>
     <span class="error-count">{{ e.total }}×</span>
-    <span class="error-sub">{{ e.share }}% of all errors · often typed as <kbd class="kbd-sm">{{ e.typed_as }}</kbd></span>
+    <span class="error-sub">{{ e.share }}% of all errors · <span class="nowrap">often typed as <kbd class="kbd-sm">{{ e.typed_as }}</kbd></span></span>
   </li>
   {% endfor %}
 </ul>
 {% else %}
 <p class="empty">{{ empty }}</p>
 {% endif %}
+{% endmacro %}
+
+{% macro password_input(id, name, autocomplete, autofocus=False) %}
+<div class="password-field">
+  <input type="password" id="{{ id }}" name="{{ name }}" autocomplete="{{ autocomplete }}" required{{ ' autofocus' if autofocus }}>
+  <button type="button" class="password-toggle" data-password-toggle aria-controls="{{ id }}" aria-pressed="false" aria-label="Show password" hidden><i></i><span>Show</span></button>
+</div>
+{% endmacro %}
+
+{% macro chart(src, alt) %}
+<picture>
+  <source media="(max-width: 640px)" srcset="{{ src }}?size=small">
+  <img class="chart" src="{{ src }}" alt="{{ alt }}" loading="lazy">
+</picture>
 {% endmacro %}

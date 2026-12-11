@@ -16,7 +16,7 @@
 <section class="card">
   {% if texts %}
     <div class="table-wrap">
-      <table class="table">
+      <table class="table stack">
         <thead>
           <tr>
             <th>Title</th>
@@ -29,14 +29,14 @@
         <tbody>
           {% for text in texts %}
             <tr>
-              <td>
+              <td class="cell-main">
                 <strong>{{ text.title }}</strong>
                 <div class="muted small mono">{{ text.content|truncate(70) }}</div>
               </td>
-              <td>{{ level_badge(text.level) }}</td>
-              <td class="num">{{ text.content.split()|length }}</td>
-              <td>{{ text.author or 'System' }}</td>
-              <td>
+              <td data-label="Level">{{ level_badge(text.level) }}</td>
+              <td class="num" data-label="Words">{{ text.content.split()|length }}</td>
+              <td data-label="Added by">{{ text.author or 'System' }}</td>
+              <td class="cell-action">
                 {% if text.created_by is none or text.created_by == g.user.id %}
                 <div class="row-actions">
                   <a class="btn btn-ghost btn-sm" href="{{ url_for('instructor.edit_text', text_id=text.id) }}">Edit</a>

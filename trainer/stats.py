@@ -9,6 +9,10 @@ bp = Blueprint("stats", __name__)
 PERIODS = (("all", "All time"), ("30", "Last 30 days"), ("7", "Last 7 days"))
 
 
+def _chart_size():
+    return "small" if request.args.get("size") == "small" else "normal"
+
+
 def _png(data):
     return Response(data, mimetype="image/png", headers={"Cache-Control": "no-store"})
 
@@ -69,7 +73,7 @@ def leaderboard():
 def progress_png(user_id):
     if not _can_view_user(user_id):
         abort(403)
-    return _png(charts.progress_chart(queries.progress_series(user_id)))
+    return _png(charts.progress_chart(queries.progress_series(user_id), size=_chart_size()))
 
 
 @bp.route("/charts/errors/<int:user_id>.png")
@@ -77,11 +81,11 @@ def progress_png(user_id):
 def errors_png(user_id):
     if not _can_view_user(user_id):
         abort(403)
-    return _png(charts.error_chart(queries.user_top_errors(user_id, limit=10)))
+    return _png(charts.error_chart(queries.user_top_errors(user_id, limit=10), size=_chart_size()))
 
 
 @bp.route("/charts/class-errors.png")
 @instructor_required
 def class_errors_png():
     rows = queries.class_top_errors(g.user["class_code"], limit=10)
-    return _png(charts.error_chart(rows, title="Most missed characters across the class"))
+    return _png(charts.error_chart(rows, title="Most missed characters across the class", size=_chart_size()))

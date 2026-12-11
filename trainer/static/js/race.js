@@ -294,11 +294,11 @@
       .map(function (player) {
         return (
           '<tr class="' + (player.is_me ? "is-me" : "") + '">' +
-          "<td>" + (player.place ? '<span class="rank rank-' + player.place + '">' + player.place + "</span>" : '<span class="muted">' + (over ? "DNF" : "Racing") + "</span>") + "</td>" +
-          "<td><strong>" + escapeHtml(player.name) + "</strong></td>" +
-          '<td class="num strong">' + (player.finished ? player.wpm : "–") + "</td>" +
-          '<td class="num">' + (player.finished && player.accuracy !== null ? player.accuracy + "%" : "–") + "</td>" +
-          '<td class="num">' + (player.seconds !== null ? player.seconds + "s" : Math.round(player.percent) + "%") + "</td>" +
+          '<td class="cell-rank">' + (player.place ? '<span class="rank rank-' + player.place + '">' + player.place + "</span>" : '<span class="muted">' + (over ? "DNF" : "Racing") + "</span>") + "</td>" +
+          '<td class="cell-main"><strong>' + escapeHtml(player.name) + "</strong></td>" +
+          '<td class="num strong" data-label="WPM">' + (player.finished ? player.wpm : "–") + "</td>" +
+          '<td class="num" data-label="Accuracy">' + (player.finished && player.accuracy !== null ? player.accuracy + "%" : "–") + "</td>" +
+          '<td class="num" data-label="Time">' + (player.seconds !== null ? player.seconds + "s" : Math.round(player.percent) + "%") + "</td>" +
           "</tr>"
         );
       })

@@ -36,3 +36,15 @@ def test_chart_endpoints_respect_permissions(client, auth, query):
     auth.login("teacher", "teacher123")
     assert client.get(f"/charts/progress/{ben}.png").status_code == 200
     assert client.get("/charts/class-errors.png").status_code == 200
+
+
+def test_small_charts_for_phones(client, auth, query):
+    alice = query("SELECT id FROM users WHERE username = 'alice'")[0]["id"]
+    auth.login()
+    for path in (f"/charts/progress/{alice}.png", f"/charts/errors/{alice}.png"):
+        normal = client.get(path).data
+        small = client.get(path + "?size=small").data
+        assert small.startswith(PNG_SIGNATURE)
+        assert small != normal
+    assert charts.progress_chart([], size="small").startswith(PNG_SIGNATURE)
+    assert charts.error_chart([], size="small").startswith(PNG_SIGNATURE)

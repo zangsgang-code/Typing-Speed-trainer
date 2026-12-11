@@ -97,6 +97,8 @@ CI runs the same command on every push and pull request (`.github/workflows/test
 | Reset a student's password or remove a student | Student detail page |
 | Export the class's results as CSV | Instructor **My Class** page |
 | Change your own password | **Password** link in the header |
+| Show or hide what you type in any password box | Log in, Create account, Password pages |
+| Works on phones, tablets and desktops (menu button, stacked tables, phone-sized charts) | Every page |
 | Paginated history and student lists | History, My Class, student detail |
 | Race friends in a private room with a party code or invite link (up to 6 players) | **Race** page |
 | Race against an AI opponent on Easy, Normal or Hard | **Race** page |
