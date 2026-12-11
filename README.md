@@ -218,3 +218,22 @@ typing-speed-trainer/
 | `/instructor/texts` | Instructors | Manage practice texts |
 | `/race/` | Logged in | Create a room, join with a code, or race the AI |
 | `/race/<code>` | Logged in | The race room: invite code, track, countdown, typing, results |
+
+## 6. Known limitations and future improvements
+
+### Known limitations
+
+- **Single process only.** Login throttling is stored in memory, so running several server processes would give each its own counter.
+- **SQLite database.** Simple and file-based, but not designed for many users writing at the same time.
+- **Fair-play checks are not proof.** The server checks timing and speed, but it cannot confirm a human typed the text.
+- **Races refresh by polling.** Players' progress updates at short intervals rather than in true real time.
+- **English practice texts only.** The 12 built-in texts are in English.
+
+### Future improvements
+
+- Support PostgreSQL or MySQL for larger classes
+- Use WebSockets for smoother real-time races
+- Add practice texts in other languages
+- Add a keyboard heatmap of most-missed keys
+- Add dark mode
+- Let instructors create assignments with deadlines
